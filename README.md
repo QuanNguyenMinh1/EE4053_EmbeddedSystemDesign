@@ -38,12 +38,12 @@ Experimental demonstrations of the **RC Car V1** operating via both the custom S
 ### 1. Handheld Remote Control (`STM32 + KY-023 Joystick + HC-05 Master`)
 Closed-loop velocity and differential steering control paired wirelessly with **HC-06 (Slave)** on the vehicle:
 
-https://github.com/user-attachments/assets/0f599a0b-22c1-44a4-b85d-2dc00ecf15ef
+https://github.com/user-attachments/assets/244cbbd2-7bce-4d46-b330-862fe1fedf6d
 
 ### 2. Smartphone Bluetooth Control (`Bluetooth SPP Terminal`)
 Wireless framed UART command transmission (`VTUN`, `PTUN`, `STOP`) and real-time response testing:
 
-https://github.com/user-attachments/assets/ce4b81b9-164c-4f13-a290-dcbe1244643d
+https://github.com/user-attachments/assets/5a2b9b13-ca18-4d88-8ca4-fb83357576a7
 
 ---
 
@@ -61,7 +61,7 @@ The vehicle controller board (**RC Car V1**) is designed as a **2-Layer PCB** in
 
 | Complete Circuit Schematic (`schematic_v1`) | 2D PCB Routing Layout (`pcb_v1`) |
 | :---: | :---: |
-| <img src="Media/schematic_v1.png" width="420" alt="Schematic Diagram V1"> | <img src="Media/pcb_v1.png" width="420" alt="PCB Layout V1"> |
+| <img src="Media/schematic_v1.png" width="420" alt="Schematic Diagram V1"> | <img src="Media/pcb_v1.jpg" width="420" alt="PCB Layout V1"> |
 
 ---
 

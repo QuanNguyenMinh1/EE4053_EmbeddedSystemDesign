@@ -1,0 +1,7 @@
+../drivers/Src/stm32f103xx_timer_driver.c:10:6:TIM_periClockControl	16	static
+../drivers/Src/stm32f103xx_timer_driver.c:27:6:TIM_init	16	static
+../drivers/Src/stm32f103xx_timer_driver.c:116:6:TIM_cmd	16	static
+../drivers/Src/stm32f103xx_timer_driver.c:123:6:TIM_setCompare	16	static
+../drivers/Src/stm32f103xx_timer_driver.c:145:6:TIM_setDuty	24	static
+../drivers/Src/stm32f103xx_timer_driver.c:155:9:TIM_getEncoder	16	static
+../drivers/Src/stm32f103xx_timer_driver.c:160:6:TIM_resetEncoder	16	static

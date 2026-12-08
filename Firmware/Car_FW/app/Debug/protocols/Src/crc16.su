@@ -1,0 +1,2 @@
+../protocols/Src/crc16.c:54:10:crc16_buff	24	static
+../protocols/Src/crc16.c:62:10:crc16_floating	16	static

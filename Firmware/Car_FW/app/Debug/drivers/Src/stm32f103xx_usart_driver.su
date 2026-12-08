@@ -1,0 +1,5 @@
+../drivers/Src/stm32f103xx_usart_driver.c:13:6:USART_periClockControl	16	static
+../drivers/Src/stm32f103xx_usart_driver.c:36:6:USART_init	32	static
+../drivers/Src/stm32f103xx_usart_driver.c:247:6:USART_cmd	16	static
+../drivers/Src/stm32f103xx_usart_driver.c:254:6:USART_TX_DMA	24	static
+../drivers/Src/stm32f103xx_usart_driver.c:300:10:USART_RX_getHeadIndex	16	static

@@ -1,0 +1,2 @@
+../protocols/Src/uart_proto.c:4:6:UART_frame_data	240	static
+../protocols/Src/uart_proto.c:42:8:UART_get_data	240	static

@@ -1,0 +1,2 @@
+../Core/protocols/Src/uart_proto.c:12:6:UART_frame_data	6
+../Core/protocols/Src/uart_proto.c:50:8:UART_get_data	11

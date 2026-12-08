@@ -1,0 +1,15 @@
+../Drivers/CMSIS/Include/core_cm3.h:1876:26:ITM_SendChar	4
+../Core/Src/main.c:95:14:normalize_joystick	6
+../Core/Src/main.c:115:10:ReadADC	5
+../Core/Src/main.c:147:6:calibrateJoystickCenter	2
+../Core/Src/main.c:160:6:readJoystick	1
+../Core/Src/main.c:167:6:updateEnableButton	5
+../Core/Src/main.c:182:6:sendBluetooth	11
+../Core/Src/main.c:225:6:SWV_Print	2
+../Core/Src/main.c:230:6:sendPlotData	2
+../Core/Src/main.c:247:5:main	2
+../Core/Src/main.c:300:6:SystemClock_Config	4
+../Core/Src/main.c:342:13:MX_ADC1_Init	3
+../Core/Src/main.c:372:13:MX_USART1_UART_Init	2
+../Core/Src/main.c:393:13:MX_GPIO_Init	1
+../Core/Src/main.c:415:6:Error_Handler	1

@@ -1,0 +1,7 @@
+../drivers/Src/stm32f103xx_i2c_driver.c:7:6:I2C_init	4
+../drivers/Src/stm32f103xx_i2c_driver.c:85:6:I2C_masterTxData_7bit	10
+../drivers/Src/stm32f103xx_i2c_driver.c:160:6:I2C_masterRxData_7bit	13
+../drivers/Src/stm32f103xx_i2c_driver.c:310:6:I2C_readReg	1
+../drivers/Src/stm32f103xx_i2c_driver.c:320:6:I2C_writeReg	2
+../drivers/Src/stm32f103xx_i2c_driver.c:334:6:I2C_writeReg8	1
+../drivers/Src/stm32f103xx_i2c_driver.c:340:6:I2C1_clearBus	7

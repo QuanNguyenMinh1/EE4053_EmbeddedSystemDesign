@@ -1,0 +1,13 @@
+../devices/Src/bno055.c:4:13:bno055_delay_ms	2
+../devices/Src/bno055.c:10:17:bno055_read8	1
+../devices/Src/bno055.c:16:17:bno055_write8	1
+../devices/Src/bno055.c:22:17:bno055_readlen	1
+../devices/Src/bno055.c:28:17:bno055_set_page	2
+../devices/Src/bno055.c:37:17:bno055_set_opr_mode	1
+../devices/Src/bno055.c:44:17:bno055_set_power_mode	1
+../devices/Src/bno055.c:51:17:bno055_init	2
+../devices/Src/bno055.c:79:17:bno055_read_euler_f	1
+../devices/Src/bno055.c:96:17:bno055_read_acc_f	1
+../devices/Src/bno055.c:113:17:bno055_read_gyr_f	1
+../devices/Src/bno055.c:130:17:bno055_read_quat_f	1
+../devices/Src/bno055.c:149:17:bno055_read_calib_status	1

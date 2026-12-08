@@ -1,0 +1,6 @@
+../drivers/Src/stm32f103xx_delay_driver.c:7:6:SysTick_init	16	static
+../drivers/Src/stm32f103xx_delay_driver.c:14:6:delay_ms_SysTick	24	static
+../drivers/Src/stm32f103xx_delay_driver.c:53:6:delay_us_SysTick	16	static
+../drivers/Src/stm32f103xx_delay_driver.c:82:6:delay_cycle_CPU	24	static
+../drivers/Src/stm32f103xx_delay_driver.c:87:6:delay_ms_C_VolatileLoop	24	static
+../drivers/Src/stm32f103xx_delay_driver.c:92:6:delay_ms_asm	24	static,ignoring_inline_asm

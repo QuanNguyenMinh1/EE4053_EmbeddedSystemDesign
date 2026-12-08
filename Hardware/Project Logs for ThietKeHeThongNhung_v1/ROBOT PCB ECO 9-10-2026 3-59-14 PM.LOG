@@ -1,0 +1,3 @@
+Removed Pin From Net: NetName=NetD9_2 Pin=F1-1
+Added Pin To Net: NetName=VIN Pin=F1-1
+Added Pin To Net: NetName=NetD9_2 Pin=F1-2

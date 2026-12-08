@@ -1,0 +1,15 @@
+../Drivers/CMSIS/Include/core_cm3.h:1876:26:ITM_SendChar	16	static,ignoring_inline_asm
+../Core/Src/main.c:95:14:normalize_joystick	32	static
+../Core/Src/main.c:115:10:ReadADC	40	static
+../Core/Src/main.c:147:6:calibrateJoystickCenter	24	static
+../Core/Src/main.c:160:6:readJoystick	8	static
+../Core/Src/main.c:167:6:updateEnableButton	16	static
+../Core/Src/main.c:182:6:sendBluetooth	560	static
+../Core/Src/main.c:225:6:SWV_Print	16	static
+../Core/Src/main.c:230:6:sendPlotData	96	static
+../Core/Src/main.c:247:5:main	8	static
+../Core/Src/main.c:300:6:SystemClock_Config	88	static
+../Core/Src/main.c:342:13:MX_ADC1_Init	24	static
+../Core/Src/main.c:372:13:MX_USART1_UART_Init	8	static
+../Core/Src/main.c:393:13:MX_GPIO_Init	32	static
+../Core/Src/main.c:415:6:Error_Handler	4	static,ignoring_inline_asm

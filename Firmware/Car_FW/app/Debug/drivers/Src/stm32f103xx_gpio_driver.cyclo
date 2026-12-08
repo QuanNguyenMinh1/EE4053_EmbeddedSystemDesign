@@ -1,0 +1,4 @@
+../drivers/Src/stm32f103xx_gpio_driver.c:16:6:GPIO_Init	2
+../drivers/Src/stm32f103xx_gpio_driver.c:41:6:GPIO_Pin_Write	2
+../drivers/Src/stm32f103xx_gpio_driver.c:55:9:GPIO_Pin_Read	1
+../drivers/Src/stm32f103xx_gpio_driver.c:62:6:GPIO_Pin_Toggle	1

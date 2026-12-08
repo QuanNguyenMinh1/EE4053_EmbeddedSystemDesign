@@ -1,0 +1,8 @@
+../devices/Src/motor.c:10:6:motor_reset	2
+../devices/Src/motor.c:29:6:motor_init	2
+../devices/Src/motor.c:39:6:motor_deinit	4
+../devices/Src/motor.c:58:6:motor_read_encoder	8
+../devices/Src/motor.c:112:6:motor_set_duty	4
+../devices/Src/motor.c:142:6:motor_set_velocity	3
+../devices/Src/motor.c:153:6:motor_set_position	3
+../devices/Src/motor.c:165:6:motor_balance_control	6

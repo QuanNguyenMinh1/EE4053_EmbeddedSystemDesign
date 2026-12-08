@@ -1,0 +1,24 @@
+Change Component DesignItemId : Designator=J1 Old DesignItemId=CMP-03913-78871231-2 New DesignItemId=CMP-1502-01777-3
+Change Component DesignItemId : Designator=J2 Old DesignItemId=CMP-03913-78871231-2 New DesignItemId=CMP-1502-01777-3
+Change Component Footprint: Designator=J1 Old Footprint=691241600004 New Footprint=691305140004
+Change Component Footprint: Designator=J2 Old Footprint=691241600004 New Footprint=691305140004
+Change Component Footprint: Designator=J3 Old Footprint=691241600004 New Footprint=691305140004
+Change Component Footprint: Designator=J4 Old Footprint=691241600004 New Footprint=691305140004
+Change Component Comment : Designator=J1 Old Comment=691241600004 New Comment=691305140004
+Change Component Comment : Designator=J2 Old Comment=691241600004 New Comment=691305140004
+Change Component Description : Designator=J1 Old Description=Terminal Block, 10.16MM Pitch, Vertical, Rising Cage Clamp, 14-30 AWG, 4 Pin New Description=Terminal Block, R/A Header, 4Pos, Th Rohs Compliant: Yes |Wurth Elektronik 691305140004
+Change Component Description : Designator=J2 Old Description=Terminal Block, 10.16MM Pitch, Vertical, Rising Cage Clamp, 14-30 AWG, 4 Pin New Description=Terminal Block, R/A Header, 4Pos, Th Rohs Compliant: Yes |Wurth Elektronik 691305140004
+Change Component Library : Designator=J1 Old Library=terminal_4p.IntLib New Library=terminal_4p_v2.IntLib
+Change Component Library : Designator=J2 Old Library=terminal_4p.IntLib New Library=terminal_4p_v2.IntLib
+Change Managed Component Library Link : Designator=J1 Old VaultGUID=B7D15EC3-160A-466F-A46C-7801FE6295A7 New VaultGUID=B7D15EC3-160A-466F-A46C-7801FE6295A7 Old ItemGUID=5F246333-5425-4418-A416-D9DCDFA57802 New ItemGUID=FA15BBEB-403F-4C49-AAC2-70F9B358747F Old RevisionGUID=BD4633B7-C7F9-4BCA-A00E-8483DD2C7E24 New RevisionGUID=8672E5A6-9489-4AB0-8DFF-13324D5BA8A4
+Change Managed Component Library Link : Designator=J2 Old VaultGUID=B7D15EC3-160A-466F-A46C-7801FE6295A7 New VaultGUID=B7D15EC3-160A-466F-A46C-7801FE6295A7 Old ItemGUID=5F246333-5425-4418-A416-D9DCDFA57802 New ItemGUID=FA15BBEB-403F-4C49-AAC2-70F9B358747F Old RevisionGUID=BD4633B7-C7F9-4BCA-A00E-8483DD2C7E24 New RevisionGUID=8672E5A6-9489-4AB0-8DFF-13324D5BA8A4
+Change component parameters: Designator = "J1" ("J1"); Footprint = "691241600004"; UniqueID = "\ZFPWIAIU" ("\ZFPWIAIU")
+Change component parameters (AddParameter): Name = "Gender"; Value = "Male"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "Lead Pitch"; Value = "3.5mm"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "Number of Pins"; Value = "4"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "Packaging"; Value = "Box"; VariantName = "[No Variations]"
+Change component parameters: Designator = "J2" ("J2"); Footprint = "691241600004"; UniqueID = "\MRBBNZRO" ("\MRBBNZRO")
+Change component parameters (AddParameter): Name = "Gender"; Value = "Male"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "Lead Pitch"; Value = "3.5mm"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "Number of Pins"; Value = "4"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "Packaging"; Value = "Box"; VariantName = "[No Variations]"

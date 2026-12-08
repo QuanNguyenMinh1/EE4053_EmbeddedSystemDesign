@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EE4053_car · FreeRTOS Scheduler Visualizer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--line:#293650;--muted:#9aabc4;--text:#edf3ff;--cyan:#43c6db;--green:#65d6a2;--amber:#f4bd62;--purple:#b69aff;--red:#ff7c86}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1020,#101a2c);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+main{max-width:1400px;margin:auto;padding:28px 22px 60px}h1{font-size:clamp(24px,4vw,38px);margin:0 0 7px}h2{font-size:18px;margin:0 0 14px}.sub{color:var(--muted);margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0 22px}.metric,.panel{background:#131b2eee;border:1px solid var(--line);border-radius:14px;padding:16px}.metric b{display:block;font-size:23px}.metric span{color:var(--muted);font-size:12px}
+.panel{margin:14px 0}.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0}button,select,input{background:#202c43;color:var(--text);border:1px solid #40516e;border-radius:8px;padding:9px 12px}button{cursor:pointer}button:hover{border-color:var(--cyan)}button.primary{background:#126176;border-color:#238da1}
+.timeline{overflow-x:auto;padding-bottom:8px}.axis,.lane{display:grid;grid-template-columns:150px repeat(30,minmax(24px,1fr));min-width:900px}.axis{color:var(--muted);font-size:11px;margin-bottom:5px}.axis div{text-align:center}.lane{align-items:stretch;border-top:1px solid var(--line);min-height:48px}.taskname{padding:12px 8px;font-weight:650}.slot{border-left:1px solid #25334b;position:relative;display:flex;align-items:center;justify-content:center;font-size:10px;color:#07111d}.run{background:var(--green)}.block{background:#536783;color:white}.ready{background:var(--amber)}.idle{background:#36435a;color:#dce6f7}.interrupt{background:var(--red);color:#220b0d}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:12px;margin-top:12px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#b8c9e3;font-size:12px}td{color:#dce6f7}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#23344e;font-size:11px}
+.note{border-left:3px solid var(--amber);padding:10px 13px;background:#242235;border-radius:6px;color:#e9e3d5}.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.node{padding:10px 12px;border:1px solid #40516e;border-radius:9px;background:#1b2940}.arrow{color:var(--cyan);font-size:18px}
+.small{font-size:12px;color:var(--muted)}.detail{min-height:66px;color:#dce6f7}.bar{height:8px;background:#263650;border-radius:9px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--cyan)}
+@media(max-width:650px){main{padding:18px 12px}.axis,.lane{grid-template-columns:112px repeat(30,minmax(22px,1fr))}.taskname{font-size:12px}}
+</style></head>
+<body><main>
+<h1>EE4053_car · FreeRTOS Scheduler</h1>
+<div class="sub">STM32F103 · Cortex-M3 · single-core preemptive scheduling · interactive conceptual trace</div>
+<div class="grid">
+<div class="metric"><b>72 MHz</b><span>configCPU_CLOCK_HZ</span></div>
+<div class="metric"><b>1 ms</b><span>RTOS tick period · 1 kHz</span></div>
+<div class="metric"><b>1 / 2 / 3</b><span>LCD / UART / Motor priorities</span></div>
+<div class="metric"><b>Preemptive</b><span>time slicing disabled</span></div>
+<div class="metric"><b>10 ms</b><span>Motor_Task period · 100 Hz</span></div>
+<div class="metric"><b>150 ms</b><span>LCD_Task period</span></div>
+</div>
+<section class="panel">
+<h2>1. Task inventory from main(6).c</h2>
+<table><thead><tr><th>Task</th><th>Priority</th><th>Wake-up / blocking</th><th>Work performed</th></tr></thead><tbody>
+<tr><td><b>Motor_Task</b></td><td><span class="pill">3 · highest app task</span></td><td>vTaskDelayUntil(), every 10 ms</td><td>Read command queue (non-blocking), encoder sampling, PID velocity/position control, PWM update, telemetry DMA.</td></tr>
+<tr><td><b>UART_Task</b></td><td><span class="pill">2</span></td><td>ulTaskNotifyTake(..., 50 ms); ISR notification on USART3 IDLE</td><td>Drain RX ring buffer, decode frame, parse command, enqueue CommandMsg_t.</td></tr>
+<tr><td><b>LCD_Task</b></td><td><span class="pill">1</span></td><td>vTaskDelayUntil(), every 150 ms; I2C mutex take timeout 50 ms</td><td>Read encoder/velocity values and refresh LCD while holding I2C mutex.</td></tr>
+<tr><td><b>Idle</b></td><td><span class="pill">0</span></td><td>Runs when no higher-priority task is Ready</td><td>Idle hook feeds IWDG only after both UART and Motor health flags are set.</td></tr>
+<tr><td><b>Timer Service</b></td><td><span class="pill">4 · conditional</span></td><td>Created when software timers are used</td><td>configUSE_TIMERS=1 and priority=4; no timer API use is visible in this main.c excerpt.</td></tr>
+</tbody></table>
+</section>
+<section class="panel">
+<h2>2. Interactive Gantt timeline</h2>
+<p class="small">Illustrative 30 ms window. Bars show logical CPU ownership/state, not measured execution time. Choose a scenario to see how the scheduler responds.</p>
+<div class="toolbar">
+<label>Scenario&nbsp;<select id="scenario"><option value="normal">Normal periodic operation</option><option value="uart">USART3 IDLE interrupt at 4 ms</option><option value="both">UART activity overlaps Motor release</option></select></label>
+<button class="primary" id="play">▶ Play trace</button><button id="pause">Ⅱ Pause</button><button id="step">Step 1 ms</button><button id="reset">↺ Reset</button>
+<label>Speed&nbsp;<select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+</div>
+<div class="small" id="timeLabel">t = 0 ms</div><div class="bar"><i id="progress"></i></div>
+<div class="timeline"><div class="axis" id="axis"></div><div id="lanes"></div></div>
+<div class="legend"><span><i class="dot" style="background:var(--green)"></i>Running</span><span><i class="dot" style="background:var(--amber)"></i>Ready / preempted</span><span><i class="dot" style="background:#536783"></i>Blocked / delayed</span><span><i class="dot" style="background:#36435a"></i>Idle</span><span><i class="dot" style="background:var(--red)"></i>ISR (conceptual)</span></div>
+<div class="detail" id="detail">Press Play or Step to inspect scheduler decisions.</div>
+</section>
+<section class="panel">
+<h2>3. Event and preemption path</h2>
+<div class="flow"><div class="node">USART3 receives frame</div><span class="arrow">→</span><div class="node">IDLE IRQ</div><span class="arrow">→</span><div class="node">vTaskNotifyGiveFromISR()</div><span class="arrow">→</span><div class="node">UART_Task Ready</div><span class="arrow">→</span><div class="node">Preempts lower priority task</div></div>
+<p class="small">The ISR calls portYIELD_FROM_ISR(xHigherPriorityTaskWoken). If UART_Task is unblocked and is the highest-priority Ready task, a context switch can occur when the ISR exits.</p>
+<div class="flow"><div class="node">Motor_Task wakes each 10 ms</div><span class="arrow">→</span><div class="node">Priority 3</div><span class="arrow">→</span><div class="node">Preempts UART / LCD / Idle</div></div>
+</section>
+<section class="panel">
+<h2>4. Scheduler rules implied by this configuration</h2>
+<ul>
+<li><b>Preemption enabled:</b> a newly Ready higher-priority task can preempt the currently Running lower-priority task.</li>
+<li><b>Time slicing disabled:</b> equal-priority Ready tasks are not round-robin switched merely because a tick occurred.</li>
+<li><b>Tick = 1 ms:</b> delays are quantized in ticks; Motor_Task uses a 10-tick period and LCD_Task uses 150 ticks.</li>
+<li><b>Motor_Task uses vTaskDelayUntil:</b> periodic release is anchored to its previous wake time, reducing drift compared with relative delay.</li>
+<li><b>UART_Task is event-driven with timeout:</b> it waits on a task notification for up to 50 ms, then loops and waits again.</li>
+</ul>
+<div class="note"><b>Important:</b> the exact CPU schedule cannot be calculated from FreeRTOSConfig.h and task code alone because execution times, interrupt durations, UART arrival times and I2C transaction durations are not specified. The Gantt chart is a teaching model showing release/blocking/preemption relationships; it is not a cycle-accurate trace or WCET proof.</div>
+</section>
+<footer class="small">Source basis: supplied FreeRTOSConfig.h and EE4053_car main(6).c. Priorities and periods are read from xTaskCreate(), vTaskDelayUntil(), ulTaskNotifyTake(), and vApplicationIdleHook().</footer>
+</main>
+<script>
+const names=[["Motor_Task","3"],["UART_Task","2"],["LCD_Task","1"],["Idle","0"],["ISR","IRQ"]];
+const axis=document.getElementById('axis'),lanes=document.getElementById('lanes');
+axis.innerHTML='<div>Task / priority</div>'+Array.from({length:30},(_,i)=>`<div>${i}</div>`).join('');
+const data={
+normal:[
+"RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+"IIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+"................................"
+],
+uart:[
+"RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+"BBBBRRRRBBBBBBBBBBBBBBBBBBBBBB",
+"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+"IIII....IIIIIIIIIIIIIIIIIIIIII",
+"....XX........................"
+],
+both:[
+"RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+"BBBBRRRRBBBBRRRRBBBBBBBBBBBBBB",
+"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+"IIII....IIII....IIIIIIIIIIIIII",
+"....XX....XX.................."
+]};
+let t=0,timer=null,scenario='normal';
+function stateAt(row,i){
+ const c=data[scenario][row][i];
+ if(c==='R')return ['run','MOTOR RUN'];
+ if(c==='B')return ['block','BLOCKED / DELAYED'];
+ if(c==='I')return ['idle','IDLE TASK'];
+ if(c==='X')return ['interrupt','USART3 ISR'];
+ if(c==='.')return ['block','NOT RUNNING'];
+ return ['ready','READY'];
+}
+function render(){
+ lanes.innerHTML='';
+ names.forEach((n,r)=>{
+  const lane=document.createElement('div');lane.className='lane';
+  const label=document.createElement('div');label.className='taskname';label.textContent=n[0]+' · P'+n[1];lane.appendChild(label);
+  for(let i=0;i<30;i++){const cell=document.createElement('div');cell.className='slot';let [cl,txt]=stateAt(r,i);cell.classList.add(cl);if(i<t && cl!=='block')cell.textContent=(cl==='run'?'RUN':cl==='interrupt'?'IRQ':cl==='idle'?'IDLE':'');if(i===t)cell.style.outline='2px solid #fff';cell.title=`${n[0]} at ${i} ms: ${txt}`;lane.appendChild(cell)}
+  lanes.appendChild(lane);
+ });
+ document.getElementById('timeLabel').textContent=`t = ${t} ms`;
+ document.getElementById('progress').style.width=(t/30*100)+'%';
+ const msgs={
+ normal:["Motor_Task has the highest application priority (3). It is periodically released every 10 ms; UART_Task is blocked waiting for a notification/timeout; LCD_Task sleeps between 150 ms refreshes.","Motor_Task remains logically active in this simplified illustration; its actual computation duration is not available, so this display does not claim continuous CPU occupancy."],
+ uart:["At 4 ms the USART3 IDLE interrupt notifies UART_Task. On ISR exit, the scheduler may switch to UART_Task because priority 2 is higher than LCD and Idle.","The diagram abstracts the interrupt as a short event and does not model instruction-level ISR execution."],
+ both:["UART activity and a Motor_Task periodic release overlap in this scenario. Motor_Task (priority 3) outranks UART_Task (priority 2), so Motor_Task is selected when both are Ready.","The exact ordering depends on the actual event timestamps and critical-section/interrupt behavior."]
+ };
+ document.getElementById('detail').textContent=msgs[scenario][0]+' '+(t>=30?msgs[scenario][1]:'');
+}
+function step(){if(t<30){t++;render()}else stop()}
+function stop(){if(timer)clearInterval(timer);timer=null}
+document.getElementById('play').onclick=()=>{stop();timer=setInterval(()=>{step();if(t>=30)stop()},180/Number(document.getElementById('speed').value))};
+document.getElementById('pause').onclick=stop;
+document.getElementById('step').onclick=()=>{stop();step()};
+document.getElementById('reset').onclick=()=>{stop();t=0;render()};
+document.getElementById('scenario').onchange=e=>{scenario=e.target.value;t=0;stop();render()};
+document.getElementById('speed').onchange=()=>{if(timer)document.getElementById('play').click()};
+render();
+</script></body></html>

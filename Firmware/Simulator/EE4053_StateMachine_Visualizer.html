@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE4053 — State Machine Visualizer</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#34465f;--text:#e8f0fb;--muted:#9fb0c8;--cyan:#55d6e8;--green:#55d69e;--amber:#f4bd62;--red:#f07878;--blue:#7ea9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#172a43 0,#0b1220 42%);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{padding:26px clamp(16px,4vw,52px) 18px;border-bottom:1px solid #25364d}
+.eyebrow{color:var(--cyan);font-weight:700;letter-spacing:.13em;font-size:11px;text-transform:uppercase}
+h1{font-size:clamp(24px,4vw,36px);margin:5px 0 4px}header p{color:var(--muted);margin:0;max-width:900px}
+main{padding:22px clamp(12px,3vw,40px) 40px;max-width:1600px;margin:auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{border:1px solid var(--line);background:#111c2e;color:var(--muted);padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:700}
+.tab.active{background:#163449;color:#dffaff;border-color:#328ba0;box-shadow:0 0 0 1px #328ba044}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 12px}
+button{font:inherit}.action{background:#1c3048;border:1px solid #3c5574;color:var(--text);padding:8px 12px;border-radius:8px;cursor:pointer}
+.action:hover,.tab:hover{filter:brightness(1.2)}.action.primary{background:#125166;border-color:#287f93}
+.hint{color:var(--muted);font-size:12px;margin-left:auto}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:stretch}
+.diagram-wrap{background:linear-gradient(145deg,#111d30,#0e1828);border:1px solid #2b3d56;border-radius:14px;overflow:hidden;min-width:0}
+.diagram-head{padding:13px 16px;border-bottom:1px solid #273951;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.diagram-head strong{font-size:15px}.diagram-head span{font-size:11px;color:var(--muted)}
+svg{display:block;width:100%;height:auto;min-height:510px}
+.node{cursor:pointer;outline:none}.node rect{stroke-width:1.6;rx:11;filter:drop-shadow(0 5px 7px #0005)}
+.node text{pointer-events:none;fill:#edf5ff;text-anchor:middle;font-size:13px;font-weight:700}
+.node .sub{font-size:10px;font-weight:400;fill:#b8c8dc}
+.node.selected rect{stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 9px #55d6e8aa)}
+.node:hover rect{stroke:#fff;stroke-width:2.4}
+.edge{fill:none;stroke:#71859f;stroke-width:1.7;marker-end:url(#arrow);opacity:.9}
+.edge.active{stroke:var(--cyan);stroke-width:3;filter:drop-shadow(0 0 4px #55d6e8)}
+.edge-label{fill:#b8c8dc;font-size:10px;text-anchor:middle}
+.group-label{fill:#8ea3bd;font-size:11px;font-weight:700;letter-spacing:1.2px}
+.panel{background:linear-gradient(160deg,#142239,#101a2b);border:1px solid #2b3d56;border-radius:14px;padding:16px;min-height:100%}
+.panel h2{font-size:17px;margin:0 0 5px}.panel .muted{color:var(--muted);font-size:12px}
+.panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan);margin:18px 0 6px}
+.panel pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1321;border:1px solid #263951;border-radius:8px;padding:10px;color:#c6d8ef;font:11px/1.45 ui-monospace,Consolas,monospace;max-height:210px;overflow:auto}
+.pill{display:inline-block;border:1px solid #36516d;background:#1a3049;border-radius:99px;padding:3px 8px;font-size:11px;color:#bcd1e9;margin:4px 3px 0 0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:11px 16px;border-top:1px solid #273951;color:var(--muted);font-size:11px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.notes{margin-top:14px;border:1px solid #2b3d56;background:#101b2c;border-radius:12px;padding:13px 16px;color:var(--muted);font-size:12px}
+.notes b{color:#eaf3ff}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.panel{min-height:0}svg{min-height:400px}.hint{width:100%;margin:0}}
+@media(max-width:600px){svg{min-height:320px}.diagram-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">EE4053 · Embedded System Design</div><h1>State Machine Visualizer</h1><p>Ba sơ đồ trạng thái được dựng từ <b>ee4053_car.qmodel</b> và <b>ee4053_RemoteControl.qmodel</b>. Chọn một state để xem entry action, mô tả và các chuyển trạng thái.</p></header>
+<main>
+<div class="tabs" role="tablist">
+<button class="tab active" data-view="remote">01 · RemoteControl</button>
+<button class="tab" data-view="car">02 · Car / UGV</button>
+<button class="tab" data-view="whole">03 · Whole System</button>
+</div>
+<div class="toolbar">
+<button class="action primary" id="flowBtn">▶ Play state flow</button>
+<button class="action" id="resetBtn">↺ Reset</button>
+<button class="action" id="labelsBtn">Ẩn/hiện nhãn transition</button>
+<span class="hint">Nhấp vào state để xem chi tiết · Play chỉ minh họa luồng hoạt động chính</span>
+</div>
+<div class="layout">
+<section class="diagram-wrap">
+<div class="diagram-head"><strong id="diagramTitle">Remote Controller — Bare-metal Superloop</strong><span id="diagramMeta">STM32F103C8T6 · ADC1 · USART1 · 9600 bps</span></div>
+<svg id="chart" viewBox="0 0 1000 590" aria-label="State machine diagram"></svg>
+<div class="legend">
+<span><i class="dot" style="background:#236b84"></i>Initialization / running</span>
+<span><i class="dot" style="background:#226b50"></i>Active mode</span>
+<span><i class="dot" style="background:#76531f"></i>Standby / stop</span>
+<span><i class="dot" style="background:#783b48"></i>Fault</span>
+<span><i class="dot" style="background:#45536a"></i>Superstate / subsystem</span>
+</div>
+</section>
+<aside class="panel" id="details">
+<h2>Chọn một state</h2><div class="muted">Thông tin state sẽ hiển thị tại đây.</div>
+</aside>
+</div>
+<div class="notes" id="footnote"></div>
+</main>
+<script>
+const data={
+remote:{
+title:"Remote Controller — Bare-metal Superloop",meta:"STM32F103C8T6 · ADC1 · USART1 · 9600 bps",
+note:"Nguồn: ee4053_RemoteControl.qmodel. SUPERLOOP_RUNNING là superstate; hai mode ENABLED/DISABLED là các trạng thái con. LOOP_POLL_INPUTS và TICK_100MS_PLOT là self-transition trong mô hình QHsm.",
+nodes:[
+{id:"init",x:80,y:75,w:190,h:70,label:"SYSTEM_INIT",sub:"HAL + Clock + ADC + UART",type:"init",desc:"Khởi tạo GPIO PA0, ADC1 CH1/CH2, USART1 9600 bps; hiệu chuẩn ADC và lấy tâm joystick trung bình 16 mẫu.",entry:"HAL_Init();\nSystemClock_Config();\nMX_GPIO_Init();\nMX_ADC1_Init();\nMX_USART1_UART_Init();\nHAL_ADCEx_Calibration_Start();\ncalibrateJoystickCenter();",tags:["Initialization","ADC calibration","16-sample center"]},
+{id:"run",x:390,y:75,w:230,h:70,label:"SUPERLOOP_RUNNING",sub:"Cooperative polling loop",type:"super",desc:"Vòng lặp while(1), polling không blocking: debounce nút 50 ms, đọc ADC, SWV plot 100 ms và gửi UART 80 ms.",entry:"while (1) {\n  updateEnableButton();\n  readJoystick();\n  sendPlotData();\n  sendBluetooth();\n}",tags:["Superloop","Button debounce 50 ms","Plot 100 ms","TX 80 ms"]},
+{id:"disabled",x:230,y:285,w:230,h:88,label:"MODE_CONTROL_DISABLED",sub:"Standby · controlEnabled = 0",type:"stop",desc:"Chế độ an toàn/standby. Remote gửi gói STOP có framing định kỳ mỗi 80 ms qua USART1.",entry:"controlEnabled = 0;\ncmd_payload = \"STOP 0 ... 0\";\nUART_frame_data(...);\nHAL_UART_Transmit(...);",tags:["Safe / Standby","STOP packet","80 ms"]},
+{id:"enabled",x:570,y:285,w:230,h:88,label:"MODE_CONTROL_ENABLED",sub:"Driving · controlEnabled = 1",type:"active",desc:"Chuẩn hóa X/Y theo deadzone 350, tính tốc độ bánh trái/phải theo differential drive và gửi VTUN mỗi 80 ms.",entry:"linear  = -normalize(joyY);\nangular = -normalize(joyX);\nsp1 = (linear + angular) * 40;\nsp2 = (linear - angular) * 40;\nUART_frame_data(VTUN...);\nHAL_UART_Transmit(...);",tags:["Deadzone = 350","Wheel range ±40","Differential drive","VTUN / 80 ms"]},
+{id:"fault",x:80,y:475,w:190,h:70,label:"FAULT_ERROR_HANDLER",sub:"Disable IRQ · halt",type:"fault",desc:"Lỗi clock/peripheral/ADC dẫn tới Error_Handler: tắt global interrupt và dừng thực thi.",entry:"__disable_irq();\nwhile (1) { }",tags:["HAL_ERROR","HAL_ADC_ERROR","Terminal fault"]}
+],
+edges:[
+{a:"init",b:"run",label:"INIT_COMPLETE"},
+{a:"init",b:"fault",label:"HAL_ERROR",curve:true},
+{a:"run",b:"disabled",label:"initial"},
+{a:"disabled",b:"enabled",label:"SW_BTN_PRESSED"},
+{a:"enabled",b:"disabled",label:"SW_BTN_PRESSED",curve:true},
+{a:"disabled",b:"disabled",label:"TICK_80MS_TX · STOP",self:true},
+{a:"enabled",b:"enabled",label:"TICK_80MS_TX · VTUN",self:true},
+{a:"run",b:"run",label:"POLL INPUTS · PLOT 100MS",self:true},
+{a:"run",b:"fault",label:"HAL_ADC_ERROR",curve:true}
+],flow:["init","run","disabled","enabled","disabled"]
+},
+car:{
+title:"UGV Controller — FreeRTOS Hierarchical State Machine",meta:"STM32F103 · FreeRTOS · UART3 DMA · PID · Encoder · PWM",
+note:"Nguồn: ee4053_car.qmodel. RTOS_RUNNING là superstate chứa MODE_IDLE_STOP, MODE_VTUN_ACTIVE và MODE_PTUN_ACTIVE. TICK_10MS biểu diễn chu kỳ điều khiển motor 100 Hz; telemetry mỗi 4 chu kỳ (25 Hz).",
+nodes:[
+{id:"init",x:55,y:55,w:190,h:70,label:"SYSTEM_INIT",sub:"Clock + peripherals + RTOS objects",type:"init",desc:"Khởi tạo clock 72 MHz, GPIO, I2C/LCD, TIM1/TIM2/TIM4, USART3 + DMA, IWDG 6 s, mutex và command queue.",entry:"systemClock_config_72MHz();\nI2C_init(); lcd_init();\nTIM_GPIO_init(); USART3_init();\nIWDG_init_timeOut_ms(6000);\nxI2CMutex = xSemaphoreCreateMutex();\nxCmdQueue = xQueueCreate(5,...);",tags:["72 MHz","USART3 + DMA","IWDG 6 s","Queue length 5"]},
+{id:"rtos",x:365,y:55,w:240,h:70,label:"RTOS_RUNNING",sub:"Preemptive priority scheduling",type:"super",desc:"Superstate vận hành FreeRTOS: Motor Task P3 > UART Task P2 > Display Task P1 > IdleHook P0. Theo dõi watchdog và lỗi hệ thống.",entry:"vTaskStartScheduler();\nMotor_Task: Priority 3\nUART_Task: Priority 2\nLCD_Task: Priority 1\nIdleHook: watchdog health check",tags:["FreeRTOS","P3 > P2 > P1 > P0","Watchdog supervision"]},
+{id:"idle",x:85,y:265,w:220,h:88,label:"MODE_IDLE_STOP",sub:"PWM = 0 · waiting command",type:"stop",desc:"Trạng thái dừng an toàn: setpoint bằng 0, reset PID và duty 4 kênh PWM bằng 0; chờ lệnh hợp lệ từ xCmdQueue.",entry:"fset_point1 = fset_point2 = 0;\npid_reset(&tpid_ctrl1/2);\nTIM_setDuty(CH1..CH4, 0);",tags:["STOP / NONE","PWM = 0","PID reset"]},
+{id:"vtun",x:390,y:220,w:230,h:100,label:"MODE_VTUN_ACTIVE",sub:"Velocity closed-loop control",type:"active",desc:"Motor Task mỗi 10 ms đọc encoder, chạy PID vận tốc cho hai bánh; sau 4 chu kỳ gửi telemetry VTUN qua DMA.",entry:"motor_read_encoder(...);\nmotor_set_velocity(...);\nif (++telemetry_divider >= 4)\n  serial_write_com_DMA(\"VTUN\", ...);\nflag_motor_alive = 1;",tags:["100 Hz control","Encoder feedback","Velocity PID","25 Hz telemetry"]},
+{id:"ptun",x:700,y:220,w:230,h:100,label:"MODE_PTUN_ACTIVE",sub:"Position closed-loop control",type:"active",desc:"Motor Task mỗi 10 ms đọc encoder, chạy PID vị trí cho hai bánh; telemetry PTUN được gửi mỗi 4 chu kỳ.",entry:"motor_read_encoder(...);\nmotor_set_position(...);\nif (++telemetry_divider >= 4)\n  serial_write_com_DMA(\"PTUN\", ...);\nflag_motor_alive = 1;",tags:["100 Hz control","Encoder feedback","Position PID","25 Hz telemetry"]},
+{id:"watch",x:365,y:435,w:230,h:70,label:"IWDG_RESET",sub:"Watchdog timeout · MCU reboot",type:"fault",desc:"Nếu task bị treo quá 6 giây khiến IdleHook không được chạy/không refresh watchdog, watchdog reset MCU; sau reboot quay lại SYSTEM_INIT.",entry:"IWDG timeout 6 s\nMCU reset\n→ SYSTEM_INIT",tags:["IWDG_TIMEOUT_6S","MCU reboot"]},
+{id:"fault",x:700,y:435,w:230,h:70,label:"FAULT_CPU_LOCK",sub:"Stack overflow / HardFault",type:"fault",desc:"Stack overflow hook hoặc HardFault: disable interrupts, đưa toàn bộ CCR PWM về 0 và khóa CPU trong vòng lặp vô hạn.",entry:"taskDISABLE_INTERRUPTS();\nTIM2->CCR1 = 0; ... CCR4 = 0;\nfor (;;) { }",tags:["Stack overflow","HardFault","PWM outputs = 0"]}
+],
+edges:[
+{a:"init",b:"rtos",label:"SCHEDULER_START"},
+{a:"init",b:"fault",label:"HEAP_ALLOC_FAIL",curve:true},
+{a:"rtos",b:"idle",label:"initial"},
+{a:"idle",b:"vtun",label:"CMD_VTUN"},
+{a:"idle",b:"ptun",label:"CMD_PTUN"},
+{a:"vtun",b:"ptun",label:"CMD_PTUN"},
+{a:"ptun",b:"vtun",label:"CMD_VTUN"},
+{a:"vtun",b:"idle",label:"CMD_STOP",curve:true},
+{a:"ptun",b:"idle",label:"CMD_STOP",curve:true},
+{a:"idle",b:"idle",label:"CMD_SPID · update gains",self:true},
+{a:"vtun",b:"vtun",label:"CMD_SPID / CMD_VTUN / TICK_10MS",self:true},
+{a:"ptun",b:"ptun",label:"CMD_SPID / CMD_PTUN / TICK_10MS",self:true},
+{a:"rtos",b:"watch",label:"IWDG_TIMEOUT_6S",curve:true},
+{a:"rtos",b:"fault",label:"STACK_OVERFLOW_OR_HARDFAULT",curve:true},
+{a:"watch",b:"init",label:"MCU_REBOOT",curve:true}
+],flow:["init","rtos","idle","vtun","ptun","idle"]
+},
+whole:{
+title:"EE4053 Whole System — RemoteControl ↔ UGV Controller",meta:"End-to-end command path · UART1 ↔ UART3 bridge · Differential drive",
+note:"WholeSystem là sơ đồ tích hợp suy ra bằng cách ghép hai statechart nguồn, không phải một file qmodel độc lập. Đường truyền thể hiện remote tạo STOP/VTUN frame và phía UGV parse command → Queue → Motor Task. Hai MCU có vòng đời/init và fault riêng.",
+nodes:[
+{id:"rinit",x:35,y:55,w:190,h:68,label:"REMOTE · SYSTEM_INIT",sub:"HAL / ADC / USART1 / calibration",type:"init",desc:"Remote khởi tạo ADC, UART và hiệu chuẩn joystick. Đây là tiến trình khởi động riêng của MCU điều khiển.",entry:"HAL_Init();\nSystemClock_Config();\nADC calibration;\ncalibrateJoystickCenter();",tags:["Remote MCU","ADC1","USART1 9600"]},
+{id:"rloop",x:300,y:55,w:205,h:68,label:"REMOTE · SUPERLOOP",sub:"Read joystick + debounce + plot",type:"super",desc:"Superloop đọc nút và joystick, xử lý debounce 50 ms, gửi plot SWV mỗi 100 ms.",entry:"updateEnableButton();\nreadJoystick();\nsendPlotData();\nsendBluetooth();",tags:["Polling","50 ms debounce","100 ms plot"]},
+{id:"rstop",x:95,y:245,w:205,h:78,label:"REMOTE · DISABLED",sub:"STOP frame / 80 ms",type:"stop",desc:"Khi điều khiển disable, remote phát gói STOP định kỳ để đưa xe về trạng thái dừng.",entry:"payload = \"STOP 0 ... 0\";\nUART_frame_data(...);\nUSART1 TX",tags:["STOP","80 ms"]},
+{id:"rv",x:390,y:245,w:205,h:78,label:"REMOTE · ENABLED",sub:"Joystick → wheel setpoints",type:"active",desc:"Khi enable, joystick được normalize với deadzone 350; linear/angular được đổi thành setpoint hai bánh trong dải ±40.",entry:"linear = -normalize(joyY);\nangular = -normalize(joyX);\nsp1 = (linear + angular) * 40;\nsp2 = (linear - angular) * 40;\nVTUN frame → USART1",tags:["Deadzone 350","Differential drive","VTUN","±40"]},
+{id:"link",x:690,y:245,w:190,h:78,label:"UART LINK",sub:"Framed serial command",type:"link",desc:"Liên kết truyền gói nối tiếp giữa hai phía. File qmodel mô tả TX ở Remote qua USART1 và RX/parser ở Car qua USART3; cầu nối vật lý/baud matching cần cấu hình đúng ngoài mô hình.",entry:"Remote: UART_frame_data()\nTX framed command\nCar: USART3 RX ring buffer\nIDLE IRQ → UART Task",tags:["Frame START / END","UART RX","IDLE interrupt"]},
+{id:"cinit",x:690,y:55,w:230,h:68,label:"CAR · SYSTEM_INIT",sub:"Clock / TIM / I2C / UART3 / RTOS",type:"init",desc:"MCU xe khởi tạo ngoại vi, watchdog, mutex, queue và tạo scheduler. Khởi động độc lập với remote.",entry:"systemClock_config_72MHz();\nTIM / I2C / USART3 + DMA;\nIWDG 6 s;\nxCmdQueue = xQueueCreate(5,...);\nvTaskStartScheduler();",tags:["Car MCU","FreeRTOS","Queue 5","IWDG 6 s"]},
+{id:"parse",x:690,y:405,w:230,h:75,label:"UART TASK · PARSE",sub:"IDLE IRQ → decode → xCmdQueue",type:"link",desc:"USART3 IDLE IRQ notify UART Task. Task đọc ring buffer, tách frame, gọi UART_get_data, parse command token và đẩy CommandMsg_t vào queue.",entry:"USART3_IRQHandler():\nvTaskNotifyGiveFromISR(...)\nUART_Task:\nUART_get_data(...);\nsscanf(...);\nxQueueSend(xCmdQueue,...);",tags:["ISR notification","Frame decode","Command parser","Queue"]},
+{id:"idle",x:360,y:520,w:190,h:65,label:"CAR · IDLE_STOP",sub:"PWM 0 · wait command",type:"stop",desc:"Car ở trạng thái dừng chờ lệnh; STOP từ remote đưa hệ thống về đây và đặt PWM bằng 0.",entry:"setpoint = 0;\npid_reset();\nPWM duty = 0;",tags:["Safe stop","PWM = 0"]},
+{id:"vtun",x:80,y:520,w:205,h:65,label:"CAR · VTUN_ACTIVE",sub:"Encoder → velocity PID → PWM",type:"active",desc:"Lệnh VTUN kích hoạt vòng kín tốc độ 100 Hz, phản hồi encoder và PWM điều khiển hai động cơ.",entry:"motor_read_encoder();\nmotor_set_velocity();\nPWM update;\ntelemetry VTUN / 25 Hz",tags:["100 Hz","Velocity PID","Encoder","PWM"]},
+{id:"ptun",x:690,y:520,w:230,h:65,label:"CAR · PTUN_ACTIVE",sub:"Encoder → position PID → PWM",type:"active",desc:"PTUN có trong state machine phía Car, nhưng RemoteControl qmodel hiện chỉ phát STOP và VTUN. PTUN có thể được phát từ một nguồn lệnh khác.",entry:"motor_read_encoder();\nmotor_set_position();\nPWM update;\ntelemetry PTUN / 25 Hz",tags:["100 Hz","Position PID","Other command source"]}
+],
+edges:[
+{a:"rinit",b:"rloop",label:"INIT_COMPLETE"},
+{a:"rloop",b:"rstop",label:"initial / disabled"},
+{a:"rloop",b:"rv",label:"SW_BTN_PRESSED · enable"},
+{a:"rstop",b:"rv",label:"SW_BTN_PRESSED"},
+{a:"rv",b:"rstop",label:"SW_BTN_PRESSED",curve:true},
+{a:"rstop",b:"link",label:"STOP frame · 80 ms"},
+{a:"rv",b:"link",label:"VTUN frame · 80 ms"},
+{a:"cinit",b:"parse",label:"USART3 IDLE IRQ → notify"},
+{a:"link",b:"parse",label:"RX frame"},
+{a:"parse",b:"idle",label:"CMD_STOP"},
+{a:"parse",b:"vtun",label:"CMD_VTUN"},
+{a:"parse",b:"ptun",label:"CMD_PTUN · if received",curve:true},
+{a:"idle",b:"vtun",label:"CMD_VTUN",curve:true},
+{a:"vtun",b:"idle",label:"CMD_STOP",curve:true},
+{a:"vtun",b:"ptun",label:"CMD_PTUN",curve:true},
+{a:"ptun",b:"vtun",label:"CMD_VTUN",curve:true}
+],flow:["rinit","rloop","rv","link","parse","vtun","idle"]
+}
+};
+let view="remote",selected=null,showLabels=true,flowTimer=null,flowIndex=0;
+const svg=document.getElementById("chart"),details=document.getElementById("details");
+const colors={init:["#17445a","#55d6e8"],super:["#34445c","#9fb4d1"],stop:["#58411f","#f4bd62"],active:["#174b3b","#55d69e"],fault:["#5b2d3a","#f07878"],link:["#24435d","#7ea9ff"]};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+ const d=data[view]; document.getElementById("diagramTitle").textContent=d.title;document.getElementById("diagramMeta").textContent=d.meta;document.getElementById("footnote").innerHTML="<b>Model notes:</b> "+d.note;
+ let out=`<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#8296b0"/></marker></defs>`;
+ // subtle background grid
+ for(let x=25;x<1000;x+=50)for(let y=25;y<590;y+=50)out+=`<circle cx="${x}" cy="${y}" r="1" fill="#25364b"/>`;
+ if(view==="whole"){out+=`<text class="group-label" x="40" y="25">REMOTE CONTROL MCU</text><text class="group-label" x="690" y="25">UGV / CAR MCU</text>`}
+ const by=Object.fromEntries(d.nodes.map(n=>[n.id,n]));
+ d.edges.forEach((e,i)=>{
+ let a=by[e.a],b=by[e.b],sx=a.x+a.w/2,sy=a.y+a.h/2,ex=b.x+b.w/2,ey=b.y+b.h/2,path;
+ if(e.self){let yy=a.y-23;path=`M ${a.x+a.w*.72} ${a.y+4} C ${a.x+a.w+55} ${yy-22}, ${a.x+a.w*.25} ${yy-22}, ${a.x+a.w*.28} ${a.y+4}`;}
+ else if(e.curve){let mx=(sx+ex)/2,my=(sy+ey)/2-55;path=`M ${sx} ${sy} Q ${mx+45} ${my-25} ${ex} ${ey}`;}
+ else {let dx=ex-sx,dy=ey-sy;let norm=Math.hypot(dx,dy)||1;let ux=dx/norm,uy=dy/norm;path=`M ${sx+ux*Math.min(a.w,b.w)*.35} ${sy+uy*Math.min(a.h,b.h)*.35} L ${ex-ux*Math.min(a.w,b.w)*.38} ${ey-uy*Math.min(a.h,b.h)*.38}`;}
+ out+=`<path class="edge" data-edge="${i}" d="${path}"/>`;
+ if(showLabels){let lx=(sx+ex)/2,ly=(sy+ey)/2-7;if(e.self){lx=sx;ly=a.y-30;}out+=`<text class="edge-label" x="${lx}" y="${ly}">${esc(e.label)}</text>`;}
+ });
+ d.nodes.forEach(n=>{
+ let [fill,stroke]=colors[n.type],sel=n.id===selected;
+ out+=`<g class="node ${sel?"selected":""}" data-node="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}">
+ <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="${fill}" stroke="${stroke}"/>
+ <text x="${n.x+n.w/2}" y="${n.y+n.h/2-5}">${esc(n.label)}</text>
+ <text class="sub" x="${n.x+n.w/2}" y="${n.y+n.h/2+15}">${esc(n.sub)}</text></g>`;
+ });
+ svg.innerHTML=out;
+ svg.querySelectorAll(".node").forEach(el=>{el.addEventListener("click",()=>select(el.dataset.node));el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(el.dataset.node)}})});
+ if(selected&&by[selected])showDetails(by[selected]);else showDetails(null);
+}
+function showDetails(n){
+ if(!n){details.innerHTML="<h2>Chọn một state</h2><div class='muted'>Nhấp vào node trên sơ đồ để xem mô tả, entry action và các transition liên quan.</div><h3>Hướng dẫn đọc</h3><p class='muted'>Mũi tên biểu diễn sự kiện chuyển trạng thái. Mũi tên vòng về chính node biểu diễn self-transition hoặc hoạt động lặp định kỳ.</p>";return}
+ let d=data[view],outEdges=d.edges.filter(e=>e.a===n.id||e.b===n.id);
+ details.innerHTML=`<h2>${esc(n.label)}</h2><div class="muted">${esc(n.sub)}</div><h3>State description</h3><p>${esc(n.desc)}</p><h3>Entry / activity</h3><pre>${esc(n.entry||"Không khai báo entry action riêng.")}</pre><h3>Related transitions</h3>${outEdges.map(e=>`<div class="pill">${esc(e.a===n.id?"OUT → ":"IN ← ")}${esc(e.label)}</div>`).join("")||"<p class='muted'>Không có transition được khai báo trực tiếp.</p>"}<h3>Tags</h3>${n.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}`;
+}
+function select(id){selected=id;render()}
+function setView(v){stopFlow();view=v;selected=null;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===v));render()}
+function stopFlow(){if(flowTimer){clearInterval(flowTimer);flowTimer=null}document.getElementById("flowBtn").textContent="▶ Play state flow"}
+function play(){if(flowTimer){stopFlow();return}const seq=data[view].flow;flowIndex=0;select(seq[0]);document.getElementById("flowBtn").textContent="Ⅱ Pause";flowTimer=setInterval(()=>{flowIndex=(flowIndex+1)%seq.length;select(seq[flowIndex]);},1150)}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+document.getElementById("flowBtn").addEventListener("click",play);
+document.getElementById("resetBtn").addEventListener("click",()=>{stopFlow();selected=null;render()});
+document.getElementById("labelsBtn").addEventListener("click",()=>{showLabels=!showLabels;render()});
+render();
+</script>
+</body></html>

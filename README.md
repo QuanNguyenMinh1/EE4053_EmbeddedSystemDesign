@@ -246,19 +246,23 @@ EE4053-Embedded-System-Design/
 │   │   ├── Drivers/                       # STM32F1xx HAL & CMSIS drivers
 │   │   ├── EE4053_RemoteControl.ioc       # STM32CubeMX hardware configuration
 │   │   └── STM32F103C8TX_FLASH.ld         # Linker script
-│   └── Car_FW/
-│       └── app/                           # STM32CubeIDE Bare-Metal + FreeRTOS project (HC-06 Slave)
-│           ├── controllers/               # Closed-loop PID controller (pid.c / pid.h)
-│           ├── devices/                   # External hardware drivers:
-│           │   └── Inc/ & Src/            #   - motor.c, lcd1602_i2c.c
-│           ├── drivers/                   # Custom STM32F103xx register-level drivers:
-│           │   └── Inc/ & Src/            #   - rcc, gpio, timer, i2c, usart, iwdg drivers
-│           ├── FreeRTOS/                  # FreeRTOS kernel & heap management
-│           ├── protocols/                 # Custom serial framing & CRC-16:
-│           │   └── Inc/ & Src/            #   - crc16.c, uart_proto.c, serial.c
-│           ├── Inc/ & Src/                # Application entry (main.c, FreeRTOS tasks & hooks)
-│           ├── Startup/                   # startup_stm32f103c8tx.s
-│           └── STM32F103C8TX_FLASH.ld     # Linker script
+│   ├── Car_FW/
+│   │   └── app/                           # STM32CubeIDE Bare-Metal + FreeRTOS project (HC-06 Slave)
+│   │       ├── controllers/               # Closed-loop PID controller (pid.c / pid.h)
+│   │       ├── devices/                   # External hardware drivers:
+│   │       │   └── Inc/ & Src/            #   - motor.c, lcd1602_i2c.c
+│   │       ├── drivers/                   # Custom STM32F103xx register-level drivers:
+│   │       │   └── Inc/ & Src/            #   - rcc, gpio, timer, i2c, usart, iwdg drivers
+│   │       ├── FreeRTOS/                  # FreeRTOS kernel & heap management
+│   │       ├── protocols/                 # Custom serial framing & CRC-16:
+│   │       │   └── Inc/ & Src/            #   - crc16.c, uart_proto.c, serial.c
+│   │       ├── Inc/ & Src/                # Application entry (main.c, FreeRTOS tasks & hooks)
+│   │       ├── Startup/                   # startup_stm32f103c8tx.s
+│   │       └── STM32F103C8TX_FLASH.ld     # Linker script
+│   └── Simulator/                         # Interactive HTML5/SVG/JS system & RTOS visualizers
+│       ├── EE4053_System_Simulator.html                 # 5-tab interactive system architecture & C-code explorer
+│       ├── EE4053_FreeRTOS_Scheduler_Visualizer.html    # 30 ms Gantt chart visualizer for FreeRTOS preemptive scheduling
+│       └── EE4053_StateMachine_Visualizer.html          # Hierarchical Finite State Machine (HSM/FSM) diagram tool
 ├── Hardware/                              # Schematic, PCB Layout, and BOM files
 ├── Media/                                 # Fabricated PCB photos (top/bottom), 2D PCB layout, and circuit schematic
 ├── LICENSE                                # MIT License
@@ -278,6 +282,8 @@ EE4053-Embedded-System-Design/
 3. **Operating Sequence:**
   - Power on the controller without touching the joystick thumbstick so `calibrateJoystickCenter()` records the exact resting center.
   - Once the HC-05 (Master) automatically pairs with the HC-06 (Slave) on the car, press the joystick button (`PA0`) to arm (`controlEnabled = 1`) and drive. Press `PA0` again at any time to broadcast `STOP` frames and halt all motors.
+4. **Interactive System & RTOS Simulators:**
+  - Open any `.html` file inside `Firmware/Simulator/` directly in a modern web browser (Chrome/Edge) to inspect the interactive FSM transitions, FreeRTOS 30 ms Gantt scheduling, and control loop signal flows.
 
 ---
 

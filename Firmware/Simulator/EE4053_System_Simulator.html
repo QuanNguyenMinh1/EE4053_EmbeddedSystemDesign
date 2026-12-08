@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EE4053 · Light-Mode Technical Diagram Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            card: '0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 16px rgba(15, 23, 42, 0.04)',
+            soft: '0 2px 8px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Strict Light-Mode Global Safeguards & SVG Interactive Transitions */
+    html, body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .diagram-scroll {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: #FFFFFF;
+    }
+
+    .svg-node {
+      cursor: pointer;
+      transition: filter 0.16s ease, opacity 0.16s ease;
+    }
+    .svg-node:hover .node-body {
+      filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.12));
+    }
+    .svg-node.is-selected .node-ring {
+      opacity: 1 !important;
+    }
+    .svg-node.is-dimmed {
+      opacity: 0.42;
+    }
+
+    .svg-edge {
+      transition: opacity 0.16s ease;
+    }
+    .svg-edge.is-dimmed {
+      opacity: 0.25;
+    }
+
+    .svg-edge-label {
+      cursor: pointer;
+      transition: opacity 0.16s ease;
+    }
+    .svg-edge-label.is-dimmed {
+      opacity: 0.28;
+    }
+
+    /* Subtle scrollbar for light mode */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Gantt cell active indicator */
+    .gantt-cell {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .gantt-cell:hover {
+      transform: scale(1.08);
+      z-index: 10;
+    }
+    .gantt-cell.is-now {
+      outline: 2.5px solid #0F172A;
+      outline-offset: -1px;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] selection:bg-sky-100 selection:text-sky-900">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E2E8F0]">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700 font-extrabold text-sm shadow-sm shrink-0">
+            EE
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#0F172A]">
+                EE4053 · Light-Mode Technical Diagram Suite
+              </h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Report &amp; Slide Ready
+              </span>
+            </div>
+            <p class="text-xs text-[#64748B]">
+              HybridBot STM32F103C8T6 · Bare-Metal Remote + FreeRTOS UGV · Zero-Overlap Orthogonal SVG Engine
+            </p>
+          </div>
+        </div>
+
+        <!-- Compact Global Legend -->
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-medium text-[#334155] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-1.5">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-[#0284C7] bg-[#E0F2FE]"></span>Init</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-[#4F46E5] bg-[#EEF2FF]"></span>Super / IPC</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-[#16A34A] bg-[#DCFCE7]"></span>Active</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-[#D97706] bg-[#FEF3C7]"></span>Standby / Low-P</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-[#E11D48] bg-[#FFE4E6]"></span>Fault / WDG</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-[#2563EB] bg-[#DBEAFE]"></span>UART / Queue</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-[#9333EA] bg-[#F3E8FF]"></span>Hardware</span>
+          <span class="hidden sm:inline-block h-3.5 w-px bg-[#CBD5E1]"></span>
+          <span class="inline-flex items-center gap-1.5">
+            <svg width="22" height="10" class="shrink-0"><line x1="0" y1="5" x2="17" y2="5" stroke="#475569" stroke-width="1.8"/><polygon points="15,2 22,5 15,8" fill="#475569"/></svg>
+            Normal
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-[#BE123C]">
+            <svg width="22" height="10" class="shrink-0"><line x1="0" y1="5" x2="17" y2="5" stroke="#E11D48" stroke-width="1.8" stroke-dasharray="4,2"/><polygon points="15,2 22,5 15,8" fill="#E11D48"/></svg>
+            Fault / Reset
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav id="tabBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="tablist" aria-label="EE4053 Diagrams">
+        <!-- Populated by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="max-w-[1680px] mx-auto px-4 sm:px-6 py-4 space-y-5">
+
+    <!-- Main Grid: SVG Canvas (1fr) + Inspector Side Panel (320px on xl+) -->
+    <section class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_336px] gap-4 items-start">
+
+      <!-- Left: Diagram Card -->
+      <div class="bg-white border border-[#E2E8F0] rounded-2xl shadow-card overflow-hidden flex flex-col">
+        <!-- Diagram Info + Toolbar -->
+        <div class="px-4 py-3 border-b border-[#E2E8F0] bg-[#F8FAFC]/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="diagramTitle" class="text-sm sm:text-base font-bold text-[#0F172A] truncate"></h2>
+              <span id="collisionBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                ✓ 0 overlaps
+              </span>
+            </div>
+            <p id="diagramMeta" class="text-xs text-[#64748B] mt-0.5"></p>
+          </div>
+
+          <!-- Interactive Toolbar -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnPlay" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition cursor-pointer">
+              <span id="playIcon">▶</span><span id="playLabel">Play flow</span>
+            </button>
+            <button id="btnReset" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-[#334155] border border-[#CBD5E1] transition cursor-pointer" title="Reset selection & zoom">
+              ↺ Reset
+            </button>
+            <button id="btnToggleLabels" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-[#334155] border border-[#CBD5E1] transition cursor-pointer">
+              Ẩn/hiện nhãn
+            </button>
+
+            <div class="inline-flex items-center rounded-lg border border-[#CBD5E1] bg-white overflow-hidden">
+              <button id="btnZoomOut" type="button" class="px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:bg-slate-50 transition cursor-pointer" title="Thu nhỏ">Zoom −</button>
+              <button id="btnZoomReset" type="button" class="px-2 py-1.5 text-xs font-mono font-semibold text-[#0F172A] border-x border-[#E2E8F0] hover:bg-slate-50 transition cursor-pointer min-w-[52px] text-center" title="Đặt lại 100%">100%</button>
+              <button id="btnZoomIn" type="button" class="px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:bg-slate-50 transition cursor-pointer" title="Phóng to">Zoom +</button>
+            </div>
+
+            <button id="btnExportSvg" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 transition cursor-pointer">
+              ⬇ Xuất SVG
+            </button>
+            <button id="btnExportPng" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer">
+              ⬇ Xuất PNG (2x)
+            </button>
+          </div>
+        </div>
+
+        <!-- Flow Status Banner (Visible during Play Flow) -->
+        <div id="flowBanner" class="hidden px-4 py-2 bg-sky-50 border-b border-sky-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 text-sky-900 font-medium">
+            <span class="w-2 h-2 rounded-full bg-sky-600 animate-pulse"></span>
+            <span id="flowStepText">Đang mô phỏng luồng hoạt động...</span>
+          </div>
+          <div id="flowPills" class="flex flex-wrap items-center gap-1"></div>
+        </div>
+
+        <!-- SVG Canvas Container -->
+        <div id="svgScrollWrap" class="diagram-scroll relative w-full min-h-[460px] max-h-[74vh] flex items-start justify-center p-2 sm:p-3">
+          <div id="svgStage" class="inline-block origin-top-left transition-transform duration-150">
+            <!-- Dynamically rendered SVG -->
+          </div>
+        </div>
+
+        <!-- Subtle Footer Tip -->
+        <div class="px-4 py-2 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
+          <span>💡 Nhấn vào bất kỳ khối trạng thái / thành phần nào để xem chi tiết mã C và chuyển trạng thái ở bảng Inspector.</span>
+          <span id="diagramStats" class="font-mono"></span>
+        </div>
+      </div>
+
+      <!-- Right: Inspector Side Panel -->
+      <aside class="bg-white border border-[#E2E8F0] rounded-2xl shadow-card overflow-hidden flex flex-col xl:sticky xl:top-[122px] max-h-[82vh]">
+        <div class="px-4 py-3 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-600"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#334155]">Inspector · Chi tiết khối</h3>
+          </div>
+          <span id="inspectorTypeBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border"></span>
+        </div>
+
+        <div id="inspectorBody" class="p-4 overflow-y-auto space-y-4 text-sm">
+          <!-- Populated dynamically -->
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== TAB 4 EXTRA: INTERACTIVE FREERTOS GANTT TIMELINE ==================== -->
+    <section id="ganttSection" class="hidden bg-white border border-[#E2E8F0] rounded-2xl shadow-card overflow-hidden">
+      <div class="px-4 sm:px-5 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]/80 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-[#0F172A]">
+              Interactive FreeRTOS Preemptive Gantt Timeline (Cửa sổ 30 ms)
+            </h2>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              Conceptual Scheduling Model
+            </span>
+          </div>
+          <p class="text-xs text-[#64748B] mt-0.5">
+            Mô phỏng lập lịch ưu tiên độc quyền (Preemptive · No Time Slicing) giữa Motor_Task (P3), UART_Task (P2), LCD_Task (P1), IdleHook (P0) và USART3 ISR.
+          </p>
+        </div>
+
+        <!-- Gantt Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="sr-only" for="ganttScenario">Kịch bản lập lịch</label>
+          <select id="ganttScenario" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#0F172A] border border-[#CBD5E1] focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+            <option value="normal">Kịch bản 1: Normal periodic operation</option>
+            <option value="uart_4ms">Kịch bản 2: USART3 IDLE interrupt at 4 ms</option>
+            <option value="overlap">Kịch bản 3: UART activity overlaps Motor release</option>
+          </select>
+
+          <button id="ganttPlay" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+            ▶ Play
+          </button>
+          <button id="ganttStep" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-[#334155] border border-[#CBD5E1] transition cursor-pointer">
+            +1 ms
+          </button>
+          <button id="ganttReset" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-[#334155] border border-[#CBD5E1] transition cursor-pointer">
+            ↺ Reset
+          </button>
+
+          <div class="inline-flex items-center rounded-lg border border-[#CBD5E1] bg-white overflow-hidden">
+            <button data-speed="1" class="gantt-speed px-2.5 py-1.5 text-xs font-semibold bg-sky-50 text-sky-700 cursor-pointer">1×</button>
+            <button data-speed="2" class="gantt-speed px-2.5 py-1.5 text-xs font-semibold text-[#334155] border-x border-[#E2E8F0] hover:bg-slate-50 cursor-pointer">2×</button>
+            <button data-speed="4" class="gantt-speed px-2.5 py-1.5 text-xs font-semibold text-[#334155] hover:bg-slate-50 cursor-pointer">4×</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <!-- 6 Metric Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <div class="text-[11px] font-medium text-[#64748B]">SYSCLK / MCU</div>
+            <div class="text-sm font-bold text-[#0F172A] mt-0.5">72 MHz</div>
+            <div class="text-[10px] text-[#64748B]">STM32F103C8T6</div>
+          </div>
+          <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <div class="text-[11px] font-medium text-[#64748B]">RTOS Tick Rate</div>
+            <div class="text-sm font-bold text-[#0F172A] mt-0.5">1 ms (1 kHz)</div>
+            <div class="text-[10px] text-[#64748B]">configTICK_RATE_HZ</div>
+          </div>
+          <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <div class="text-[11px] font-medium text-[#64748B]">Task Priorities</div>
+            <div class="text-sm font-bold text-[#0F172A] mt-0.5">P3 &gt; P2 &gt; P1 &gt; P0</div>
+            <div class="text-[10px] text-[#64748B]">Motor / UART / LCD / Idle</div>
+          </div>
+          <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <div class="text-[11px] font-medium text-[#64748B]">Scheduling Policy</div>
+            <div class="text-sm font-bold text-[#0F172A] mt-0.5">Preemptive</div>
+            <div class="text-[10px] text-[#64748B]">No time slicing</div>
+          </div>
+          <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <div class="text-[11px] font-medium text-[#64748B]">Motor Control Loop</div>
+            <div class="text-sm font-bold text-emerald-700 mt-0.5">10 ms (100 Hz)</div>
+            <div class="text-[10px] text-[#64748B]">vTaskDelayUntil</div>
+          </div>
+          <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <div class="text-[11px] font-medium text-[#64748B]">LCD Refresh Period</div>
+            <div class="text-sm font-bold text-amber-700 mt-0.5">150 ms (~6.7 Hz)</div>
+            <div class="text-[10px] text-[#64748B]">I2C1 Mutex 50 ms</div>
+          </div>
+        </div>
+
+        <!-- Scrubber & Legend Row -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 py-2.5">
+          <div class="flex items-center gap-3 flex-1 min-w-[240px]">
+            <span class="text-xs font-mono font-bold text-[#0F172A] min-w-[68px]">t = <span id="ganttTimeReadout">0</span> ms</span>
+            <input id="ganttScrubber" type="range" min="0" max="29" value="0" class="w-full accent-sky-600 cursor-pointer" />
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-[#334155]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#22C55E]"></span>Running</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#F59E0B]"></span>Ready / Preempted</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#CBD5E1]"></span>Blocked</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#E2E8F0] border border-[#CBD5E1]"></span>Idle</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-[#EF4444]"></span>ISR (IRQ)</span>
+          </div>
+        </div>
+
+        <!-- 30 ms Interactive Gantt Grid -->
+        <div class="overflow-x-auto pb-1">
+          <div id="ganttGrid" class="min-w-[820px] space-y-1.5">
+            <!-- Built dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- Explanatory Status Box + Conceptual Model Note -->
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-3">
+          <div class="rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-800 mb-1">
+              Trạng thái tại thời điểm t = <span id="ganttExplainTime">0</span> ms
+            </div>
+            <p id="ganttExplainText" class="text-xs sm:text-sm text-[#0F172A] leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs text-[#475569] leading-relaxed">
+            <strong class="text-[#0F172A]">Lưu ý học thuật:</strong> Biểu đồ Gantt này là <em>mô hình lập lịch khái niệm (illustrative conceptual scheduling model)</em> minh họa quan hệ ưu tiên và preemption trong FreeRTOS, không phải vết đo WCET chính xác từng chu kỳ xung nhịp phần cứng.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toastInner" class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2"></div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       * 1. DESIGN TOKENS & NODE PALETTE (STRICT LIGHT MODE)
+       * ========================================================================= */
+      const PALETTE = {
+        init:   { fill: '#E0F2FE', stroke: '#0284C7', title: '#0C4A6E', sub: '#0369A1', label: 'Initialization' },
+        super:  { fill: '#EEF2FF', stroke: '#4F46E5', title: '#312E81', sub: '#4338CA', label: 'Superstate / IPC' },
+        active: { fill: '#DCFCE7', stroke: '#16A34A', title: '#14532D', sub: '#15803D', label: 'Active Mode' },
+        stop:   { fill: '#FEF3C7', stroke: '#D97706', title: '#78350F', sub: '#B45309', label: 'Standby / Low-P' },
+        fault:  { fill: '#FFE4E6', stroke: '#E11D48', title: '#881337', sub: '#BE123C', label: 'Fault / Watchdog' },
+        link:   { fill: '#DBEAFE', stroke: '#2563EB', title: '#1E3A8A', sub: '#1D4ED8', label: 'UART / Queue' },
+        hw:     { fill: '#F3E8FF', stroke: '#9333EA', title: '#581C87', sub: '#7E22CE', label: 'Hardware / Peripheral' }
+      };
+
+      const ARROW_STYLE = {
+        normal: { stroke: '#475569', width: 1.8, marker: 'arrow-normal', textColor: '#1E293B', dash: '' },
+        fault:  { stroke: '#E11D48', width: 1.8, marker: 'arrow-fault',  textColor: '#BE123C', dash: '6,4' },
+        active: { stroke: '#0284C7', width: 3.0, marker: 'arrow-active', textColor: '#0369A1', dash: '' }
+      };
+
+      /* =========================================================================
+       * 2. ALL 5 DIAGRAM SPECIFICATIONS (NON-OVERLAPPING ENGINEERED COORDINATES)
+       * ========================================================================= */
+      const DIAGRAMS = {
+        /* -----------------------------------------------------------------------
+         * TAB 1: RemoteControl FSM (ee4053_RemoteControl.qmodel)
+         * ----------------------------------------------------------------------- */
+        remote: {
+          id: 'remote',
+          tabLabel: '01 · RemoteControl FSM',
+          title: '01 · RemoteControl Finite State Machine',
+          meta: 'Nguồn: ee4053_RemoteControl.qmodel · STM32F103C8T6 · Bare-Metal Superloop · ADC1 · USART1 (9600 bps)',
+          viewBox: [0, 0, 1320, 720],
+          flow: ['init', 'run', 'disabled', 'enabled', 'disabled'],
+          initialDot: { cx: 35, cy: 159, to: [90, 159], label: 'Reset', labelPos: [58, 136] },
+          zones: [
+            {
+              x: 302, y: 296, w: 868, h: 274,
+              fill: '#F8FAFF', stroke: '#818CF8',
+              title: 'SUPERSTATE SUBSTATES · SUPERLOOP_RUNNING',
+              titleAlign: 'end', titleX: 1152, titleY: 320, titleColor: '#4338CA'
+            }
+          ],
+          nodes: [
+            {
+              id: 'init', type: 'init',
+              x: 90, y: 120, w: 240, h: 78,
+              title: 'SYSTEM_INIT',
+              sub: 'HAL + Clock + ADC + UART',
+              desc: 'Khởi tạo phần cứng cho bộ điều khiển cầm tay STM32F103C8T6: xung hệ thống, GPIO nút nhấn PA0, bộ chuyển đổi ADC1 (PA1/PA2 đọc trục X/Y của Joystick KY-023), USART1 tốc độ 9600 bps và hiệu chuẩn điểm 0 (center calibration).',
+              code: `// Entry: SYSTEM_INIT (RemoteControl)
+HAL_Init();
+SystemClock_Config();
+MX_GPIO_Init();       // PA0 Switch
+MX_ADC1_Init();       // PA1(X), PA2(Y)
+MX_USART1_UART_Init();// 9600 bps 8N1
+Joystick_CalibrateCenter(&joyCenterX, &joyCenterY);
+controlEnabled = 0;`,
+              tags: ['STM32F103', 'HAL_Init', 'ADC1 12-bit', 'USART1 9600']
+            },
+            {
+              id: 'run', type: 'super',
+              x: 540, y: 120, w: 280, h: 78,
+              title: 'SUPERLOOP_RUNNING',
+              sub: 'Cooperative polling loop',
+              desc: 'Siêu trạng thái vòng lặp chính bare-metal while(1). Thực thi polling đọc giá trị ADC1 của joystick, lọc chống dội nút nhấn PA0 (debounce 50 ms), gửi tín hiệu plot debug mỗi 100 ms và điều phối hai trạng thái con DISABLED / ENABLED.',
+              code: `// Activity: SUPERLOOP_RUNNING
+while (1) {
+  ADC_PollJoystick(&rawX, &rawY);
+  if (Button_CheckDebounced(SW_PIN, 50)) {
+    controlEnabled ^= 1;
+  }
+  if (HAL_GetTick() - tPlot >= 100) {
+    tPlot = HAL_GetTick();
+    Debug_PlotTelemetry(rawX, rawY, controlEnabled);
+  }
+}`,
+              tags: ['Bare-Metal', 'Superloop', 'Debounce 50ms', 'Plot 100ms']
+            },
+            {
+              id: 'disabled', type: 'stop',
+              x: 340, y: 360, w: 270, h: 86,
+              title: 'MODE_CONTROL_DISABLED',
+              sub: 'Standby · controlEnabled = 0',
+              desc: 'Trạng thái chờ an toàn (Standby) mặc định sau khởi động. Bỏ qua độ lệch joystick và gửi khung lệnh STOP định kỳ mỗi 80 ms qua USART1 để đảm bảo xe UGV giữ trạng thái dừng an toàn.',
+              code: `// Entry / Activity: MODE_CONTROL_DISABLED
+controlEnabled = 0;
+LED_Status_Set(LED_OFF);
+if (HAL_GetTick() - tTx >= 80) {
+  tTx = HAL_GetTick();
+  // Frame: 0x02 "STOP" 0x03
+  UART_SendFrame(&huart1, "STOP");
+}`,
+              tags: ['Standby', 'Safe Default', 'TICK_80MS_TX', 'STOP Frame']
+            },
+            {
+              id: 'enabled', type: 'active',
+              x: 860, y: 360, w: 270, h: 86,
+              title: 'MODE_CONTROL_ENABLED',
+              sub: 'Driving · controlEnabled = 1',
+              desc: 'Trạng thái điều khiển chủ động. Áp dụng vùng chết (deadzone ±350) lên ADC X/Y, trộn lái vi sai (differential drive mixing) tạo setpoint hai bánh sp1, sp2 ∈ [-40, +40] và truyền khung VTUN mỗi 80 ms.',
+              code: `// Entry / Activity: MODE_CONTROL_ENABLED
+controlEnabled = 1;
+LED_Status_Set(LED_ON);
+if (HAL_GetTick() - tTx >= 80) {
+  tTx = HAL_GetTick();
+  Mix_DiffDrive(rawX, rawY, 350, &sp1, &sp2);
+  snprintf(buf, sizeof(buf), "VTUN %d %d", sp1, sp2);
+  UART_SendFrame(&huart1, buf);
+}`,
+              tags: ['Driving', 'Deadzone ±350', 'Diff-Drive ±40', 'VTUN Frame']
+            },
+            {
+              id: 'fault', type: 'fault',
+              x: 90, y: 585, w: 240, h: 78,
+              title: 'FAULT_ERROR_HANDLER',
+              sub: 'Disable IRQ · halt',
+              desc: 'Trạng thái bẫy lỗi phần cứng khi HAL_Init, cấu hình Clock, UART hoặc ADC1 trả về mã lỗi. Tắt toàn bộ ngắt hệ thống (__disable_irq) và dừng MCU tại vòng lặp an toàn để tránh truyền khung lệnh sai lệch.',
+              code: `// Entry: FAULT_ERROR_HANDLER
+void Error_Handler(void) {
+  __disable_irq();
+  LED_Error_BlinkForever();
+  while (1) {
+    // Halt safely until external Reset
+  }
+}`,
+              tags: ['Error_Handler', 'IRQ Disabled', 'Safe Halt']
+            }
+          ],
+          edges: [
+            {
+              id: 'e1', from: 'init', to: 'run', kind: 'normal',
+              label: 'INIT_COMPLETE', labelPos: [435, 137],
+              pts: [[330, 159], [540, 159]]
+            },
+            {
+              id: 'e2', from: 'init', to: 'fault', kind: 'fault',
+              label: 'HAL_ERROR', labelPos: [175, 390],
+              pts: [[175, 198], [175, 585]]
+            },
+            {
+              id: 'e3', from: 'run', to: 'run', kind: 'normal', type: 'loop',
+              label: 'LOOP_POLL_INPUTS · TICK_100MS_PLOT', labelPos: [680, 42],
+              loop: { start: [620, 120], c1: [620, 56], c2: [740, 56], end: [740, 120] }
+            },
+            {
+              id: 'e4', from: 'run', to: 'disabled', kind: 'normal',
+              label: 'initial', labelPos: [542, 265],
+              pts: [[610, 198], [610, 265], [475, 265], [475, 360]]
+            },
+            {
+              id: 'e5', from: 'run', to: 'fault', kind: 'fault',
+              label: 'HAL_ADC_ERROR', labelPos: [255, 485],
+              pts: [[570, 198], [570, 232], [255, 232], [255, 585]]
+            },
+            {
+              id: 'e6', from: 'disabled', to: 'enabled', kind: 'normal',
+              label: 'SW_BTN_PRESSED (enable)', labelPos: [735, 364],
+              pts: [[610, 385], [860, 385]]
+            },
+            {
+              id: 'e7', from: 'enabled', to: 'disabled', kind: 'normal',
+              label: 'SW_BTN_PRESSED (disable)', labelPos: [735, 448],
+              pts: [[860, 425], [610, 425]]
+            },
+            {
+              id: 'e8', from: 'disabled', to: 'disabled', kind: 'normal', type: 'loop',
+              label: 'TICK_80MS_TX · STOP', labelPos: [475, 536],
+              loop: { start: [425, 446], c1: [425, 514], c2: [525, 514], end: [525, 446] }
+            },
+            {
+              id: 'e9', from: 'enabled', to: 'enabled', kind: 'normal', type: 'loop',
+              label: 'TICK_80MS_TX · VTUN', labelPos: [995, 536],
+              loop: { start: [945, 446], c1: [945, 514], c2: [1045, 514], end: [1045, 446] }
+            }
+          ]
+        },
+
+        /* -----------------------------------------------------------------------
+         * TAB 2: Car / UGV FSM (ee4053_car.qmodel)
+         * ----------------------------------------------------------------------- */
+        car: {
+          id: 'car',
+          tabLabel: '02 · Car / UGV FSM',
+          title: '02 · Car / UGV FreeRTOS Finite State Machine',
+          meta: 'Nguồn: ee4053_car.qmodel · STM32F103C8T6 · FreeRTOS · UART3 DMA · Dual PID · Encoder · PWM · IWDG 6 s',
+          viewBox: [0, 0, 1460, 825],
+          flow: ['init', 'rtos', 'idle', 'vtun', 'ptun', 'idle'],
+          initialDot: { cx: 48, cy: 124, to: [110, 124], label: 'Reset', labelPos: [76, 104] },
+          zones: [
+            {
+              x: 86, y: 272, w: 1254, h: 344,
+              fill: '#F8FAFF', stroke: '#818CF8',
+              title: 'OPERATIONAL MODES · RTOS_RUNNING',
+              titleAlign: 'end', titleX: 1326, titleY: 598, titleColor: '#4338CA'
+            }
+          ],
+          nodes: [
+            {
+              id: 'init', type: 'init',
+              x: 110, y: 105, w: 250, h: 78,
+              title: 'SYSTEM_INIT',
+              sub: 'Clock 72 MHz + Peripherals + RTOS',
+              desc: 'Khởi tạo xung 72 MHz, TIM2 PWM 4 kênh điều khiển cầu H, TIM1 & TIM4 chế độ Quadrature Encoder, I2C1 cho LCD1602, USART3 DMA nhận khung lệnh, IWDG timeout 6 s, cấp phát xCmdQueue (độ dài 5), xI2CMutex và 3 tác vụ FreeRTOS.',
+              code: `// Entry: SYSTEM_INIT (Car / UGV)
+HAL_Init();
+SystemClock_Config(); // 72 MHz HSE PLL
+MX_TIM1_Init(); MX_TIM4_Init(); // Encoders
+MX_TIM2_Init();                 // 4-ch PWM
+MX_I2C1_Init(); MX_USART3_UART_Init();
+MX_IWDG_Init();                 // 6 s watchdog
+xCmdQueue = xQueueCreate(5, sizeof(Cmd_t));
+xI2CMutex = xSemaphoreCreateMutex();
+osKernelStart(); // Start Preemptive Scheduler`,
+              tags: ['72 MHz', 'TIM1/2/4', 'UART3 DMA', 'IWDG 6s']
+            },
+            {
+              id: 'rtos', type: 'super',
+              x: 560, y: 105, w: 290, h: 78,
+              title: 'RTOS_RUNNING',
+              sub: 'Preemptive: P3 > P2 > P1 > P0',
+              desc: 'Siêu trạng thái vận hành bộ lập lịch FreeRTOS ưu tiên độc quyền: Motor_Task (P3, 100 Hz) > UART_Task (P2, sự kiện IDLE IRQ) > LCD_Task (P1, 150 ms) > IdleHook (P0). IdleHook chỉ nạp lại IWDG khi cả hai cờ alive của UART và Motor đều bằng 1.',
+              code: `// Activity: vApplicationIdleHook (P0)
+void vApplicationIdleHook(void) {
+  if (flag_uart_alive && flag_motor_alive) {
+    flag_uart_alive = 0;
+    flag_motor_alive = 0;
+    HAL_IWDG_Refresh(&hiwdg); // Keep 6s WDG alive
+  }
+}`,
+              tags: ['FreeRTOS', 'P3 > P2 > P1 > P0', 'IdleHook', 'IWDG Feed']
+            },
+            {
+              id: 'idle', type: 'stop',
+              x: 110, y: 365, w: 250, h: 92,
+              title: 'MODE_IDLE_STOP',
+              sub: 'PWM = 0 · PID reset · wait queue',
+              desc: 'Chế độ dừng an toàn mặc định sau khởi tạo hoặc khi nhận CMD_STOP / CMD_RSET. Đưa toàn bộ chu kỳ PWM TIM2 về 0, xóa thành phần tích phân PID và bộ đếm sai số để chống giật khi khởi động lại.',
+              code: `// Entry: MODE_IDLE_STOP
+Motor_SetPWM(0, 0);
+PID_Reset(&pidLeft);
+PID_Reset(&pidRight);
+currentMode = MODE_IDLE_STOP;
+// Accept CMD_SPID while stopped to tune gains`,
+              tags: ['PWM = 0', 'PID Reset', 'CMD_STOP', 'CMD_SPID']
+            },
+            {
+              id: 'vtun', type: 'active',
+              x: 565, y: 365, w: 280, h: 92,
+              title: 'MODE_VTUN_ACTIVE',
+              sub: 'Velocity PID 100 Hz · Telemetry 25 Hz',
+              desc: 'Chế độ điều khiển vận tốc vòng kín chu kỳ 10 ms (100 Hz) trong Motor_Task (P3). Đọc số xung encoder TIM1/TIM4, tính vận tốc thực, cập nhật hai bộ PID vận tốc xuất ra TIM2 PWM và phát telemetry qua USART3 DMA ở tần số 25 Hz (mỗi 40 ms).',
+              code: `// Activity: MODE_VTUN_ACTIVE (10 ms / 100 Hz)
+velL = Encoder_ReadVel(&htim4);
+velR = Encoder_ReadVel(&htim1);
+uL = PID_Compute(&pidVelL, spL, velL, 0.01f);
+uR = PID_Compute(&pidVelR, spR, velR, 0.01f);
+Motor_SetPWM(uL, uR);
+if (++telemDiv >= 4) { // 25 Hz DMA TX
+  telemDiv = 0;
+  UART3_SendTelemetryDMA(velL, velR, spL, spR);
+}`,
+              tags: ['Velocity PID', '100 Hz', 'Telemetry 25Hz', 'CMD_VTUN']
+            },
+            {
+              id: 'ptun', type: 'active',
+              x: 1045, y: 365, w: 280, h: 92,
+              title: 'MODE_PTUN_ACTIVE',
+              sub: 'Position PID 100 Hz · Telemetry 25 Hz',
+              desc: 'Chế độ bám vị trí góc/quãng đường vòng kín chu kỳ 10 ms (100 Hz). Tích lũy vị trí tuyệt đối từ quadrature encoder, tính toán PID vị trí có giới hạn bão hòa đầu ra PWM và gửi telemetry 25 Hz qua DMA.',
+              code: `// Activity: MODE_PTUN_ACTIVE (10 ms / 100 Hz)
+posL = Encoder_ReadPos(&htim4);
+posR = Encoder_ReadPos(&htim1);
+uL = PID_Compute(&pidPosL, targetPosL, posL, 0.01f);
+uR = PID_Compute(&pidPosR, targetPosR, posR, 0.01f);
+Motor_SetPWM(uL, uR);
+if (++telemDiv >= 4) {
+  telemDiv = 0;
+  UART3_SendTelemetryDMA(posL, posR, targetPosL, targetPosR);
+}`,
+              tags: ['Position PID', '100 Hz', 'Telemetry 25Hz', 'CMD_PTUN']
+            },
+            {
+              id: 'watch', type: 'fault',
+              x: 565, y: 695, w: 280, h: 78,
+              title: 'IWDG_RESET',
+              sub: 'Watchdog timeout 6 s · MCU reboot',
+              desc: 'Kích hoạt phần cứng khi Motor_Task hoặc UART_Task bị treo và IdleHook không thể refresh IWDG trong vòng 6 giây. Vi điều khiển tự động khởi động lại hoàn toàn về SYSTEM_INIT.',
+              code: `// Hardware Independent Watchdog (LSI 40 kHz)
+// Timeout = 6.0 s if IdleHook stops refreshing
+// Hardware asserts NRST internally -> Reboot to SYSTEM_INIT`,
+              tags: ['IWDG 6s', 'Auto-Recovery', 'MCU Reboot']
+            },
+            {
+              id: 'fault', type: 'fault',
+              x: 1045, y: 695, w: 280, h: 78,
+              title: 'FAULT_CPU_LOCK',
+              sub: 'Stack overflow / HardFault · PWM = 0',
+              desc: 'Trạng thái khóa an toàn khi cấp phát Heap FreeRTOS thất bại, tràn stack (vApplicationStackOverflowHook) hoặc xảy ra HardFault. Ngắt ngay PWM về 0 để bảo vệ phần cứng truyền động và dừng CPU.',
+              code: `// Fault Hook: HardFault / StackOverflow
+void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcName) {
+  __disable_irq();
+  Motor_EmergencyCutoffPWM(); // TIM2 CCR1..4 = 0
+  while (1) { /* CPU locked safely */ }
+}`,
+              tags: ['HardFault', 'Stack Overflow', 'PWM Cutoff']
+            }
+          ],
+          edges: [
+            {
+              id: 'c1', from: 'init', to: 'rtos', kind: 'normal',
+              label: 'SCHEDULER_START', labelPos: [460, 123],
+              pts: [[360, 144], [560, 144]]
+            },
+            {
+              id: 'c2', from: 'init', to: 'fault', kind: 'fault',
+              label: 'HEAP_ALLOC_FAIL', labelPos: [960, 34],
+              pts: [[235, 105], [235, 34], [1418, 34], [1418, 752], [1325, 752]]
+            },
+            {
+              id: 'c3', from: 'rtos', to: 'rtos', kind: 'normal', type: 'loop',
+              label: 'IDLE_ALL_ALIVE [uart && motor] / Feed IWDG', labelPos: [1088, 144],
+              loop: { start: [850, 122], c1: [924, 122], c2: [924, 166], end: [850, 166] }
+            },
+            {
+              id: 'c4', from: 'rtos', to: 'idle', kind: 'normal',
+              label: 'initial / CMD_RSET', labelPos: [430, 245],
+              pts: [[630, 183], [630, 245], [235, 245], [235, 365]]
+            },
+            {
+              id: 'c5', from: 'idle', to: 'vtun', kind: 'normal',
+              label: 'CMD_VTUN', labelPos: [462, 372],
+              pts: [[360, 392], [565, 392]]
+            },
+            {
+              id: 'c6', from: 'vtun', to: 'idle', kind: 'normal',
+              label: 'CMD_STOP', labelPos: [462, 456],
+              pts: [[565, 434], [360, 434]]
+            },
+            {
+              id: 'c7', from: 'vtun', to: 'ptun', kind: 'normal',
+              label: 'CMD_PTUN', labelPos: [945, 372],
+              pts: [[845, 392], [1045, 392]]
+            },
+            {
+              id: 'c8', from: 'ptun', to: 'vtun', kind: 'normal',
+              label: 'CMD_VTUN', labelPos: [945, 456],
+              pts: [[1045, 434], [845, 434]]
+            },
+            {
+              id: 'c9', from: 'idle', to: 'ptun', kind: 'normal',
+              label: 'CMD_PTUN', labelPos: [945, 296],
+              pts: [[310, 365], [310, 296], [1145, 296], [1145, 365]]
+            },
+            {
+              id: 'c10', from: 'idle', to: 'idle', kind: 'normal', type: 'loop',
+              label: 'CMD_SPID', labelPos: [190, 542],
+              loop: { start: [145, 457], c1: [145, 520], c2: [235, 520], end: [235, 457] }
+            },
+            {
+              id: 'c11', from: 'vtun', to: 'vtun', kind: 'normal', type: 'loop',
+              label: 'CMD_SPID / CMD_VTUN / TICK_10MS', labelPos: [705, 542],
+              loop: { start: [645, 457], c1: [645, 520], c2: [765, 520], end: [765, 457] }
+            },
+            {
+              id: 'c12', from: 'ptun', to: 'ptun', kind: 'normal', type: 'loop',
+              label: 'CMD_SPID / CMD_PTUN / TICK_10MS', labelPos: [1185, 542],
+              loop: { start: [1125, 457], c1: [1125, 520], c2: [1245, 520], end: [1245, 457] }
+            },
+            {
+              id: 'c13', from: 'ptun', to: 'idle', kind: 'normal',
+              label: 'CMD_STOP', labelPos: [462, 595],
+              pts: [[1075, 457], [1075, 595], [295, 595], [295, 457]]
+            },
+            {
+              id: 'c14', from: 'rtos', to: 'watch', kind: 'fault',
+              label: 'IWDG_TIMEOUT_6S', labelPos: [865, 650],
+              pts: [[745, 183], [745, 232], [1352, 232], [1352, 650], [705, 650], [705, 695]]
+            },
+            {
+              id: 'c15', from: 'rtos', to: 'fault', kind: 'fault',
+              label: 'STACK_OVERFLOW / HARDFAULT', labelPos: [1145, 200],
+              pts: [[815, 183], [815, 200], [1385, 200], [1385, 715], [1325, 715]]
+            },
+            {
+              id: 'c16', from: 'watch', to: 'init', kind: 'fault',
+              label: 'MCU_REBOOT', labelPos: [235, 734],
+              pts: [[565, 734], [48, 734], [48, 164], [110, 164]]
+            }
+          ]
+        },
+
+        /* -----------------------------------------------------------------------
+         * TAB 3: Whole System Architecture & State Flow
+         * ----------------------------------------------------------------------- */
+        whole: {
+          id: 'whole',
+          tabLabel: '03 · Whole System',
+          title: '03 · Whole System Architecture & End-to-End State Flow',
+          meta: 'Tích hợp toàn hệ thống: RemoteControl MCU (Bare-Metal) → UART Bridge (9600 bps) → UGV / Car MCU (FreeRTOS)',
+          viewBox: [0, 0, 1520, 830],
+          flow: ['rinit', 'rloop', 'rv', 'link', 'parse', 'vtun', 'idle'],
+          zones: [
+            {
+              x: 20, y: 20, w: 500, h: 790,
+              fill: '#F0F9FF', stroke: '#7DD3FC',
+              bannerFill: '#E0F2FE', bannerH: 42,
+              title: 'REMOTE CONTROL MCU · STM32F103 (Bare-Metal)',
+              titleAlign: 'middle', titleX: 270, titleY: 46, titleColor: '#0369A1'
+            },
+            {
+              x: 576, y: 20, w: 266, h: 790,
+              fill: '#EFF6FF', stroke: '#93C5FD',
+              bannerFill: '#DBEAFE', bannerH: 42,
+              title: 'SERIAL BRIDGE · UART 9600 bps',
+              titleAlign: 'middle', titleX: 709, titleY: 46, titleColor: '#1D4ED8'
+            },
+            {
+              x: 868, y: 20, w: 632, h: 790,
+              fill: '#F0FDF4', stroke: '#86EFAC',
+              bannerFill: '#DCFCE7', bannerH: 42,
+              title: 'UGV / CAR MCU · STM32F103 (FreeRTOS)',
+              titleAlign: 'middle', titleX: 1184, titleY: 46, titleColor: '#15803D'
+            }
+          ],
+          nodes: [
+            {
+              id: 'rinit', type: 'init',
+              x: 38, y: 100, w: 188, h: 74,
+              title: 'REMOTE · SYSTEM_INIT',
+              sub: 'HAL / ADC1 / USART1 / Calib',
+              desc: 'Khởi tạo phần cứng mạch điều khiển cầm tay: đọc điện áp trung tâm joystick và mở cổng truyền USART1 9600 bps.',
+              code: `HAL_Init();
+MX_GPIO_Init(); MX_ADC1_Init();
+MX_USART1_UART_Init(); // 9600 bps
+Joystick_Calibrate();`,
+              tags: ['Remote MCU', 'ADC1', 'Calibration']
+            },
+            {
+              id: 'rloop', type: 'super',
+              x: 314, y: 100, w: 188, h: 74,
+              title: 'REMOTE · SUPERLOOP',
+              sub: 'Joystick + Debounce + Plot',
+              desc: 'Vòng lặp polling liên tục đọc joystick, lọc chống dội nút nhấn PA0 (50 ms) và cập nhật plot debug mỗi 100 ms.',
+              code: `while (1) {
+  Poll_ADC_Joystick();
+  Check_SW_Debounce_50ms();
+  Dispatch_RemoteState();
+}`,
+              tags: ['Superloop', 'Debounce', 'Polling']
+            },
+            {
+              id: 'rstop', type: 'stop',
+              x: 38, y: 340, w: 188, h: 80,
+              title: 'REMOTE · DISABLED',
+              sub: 'STOP frame / 80 ms',
+              desc: 'Chế độ khóa điều khiển. Liên tục gửi khung lệnh STOP mỗi 80 ms để đảm bảo xe giữ trạng thái dừng an toàn.',
+              code: `if (tick80ms) {
+  UART_SendFrame(&huart1, "STOP");
+}`,
+              tags: ['Standby', 'STOP Frame', '80 ms']
+            },
+            {
+              id: 'rv', type: 'active',
+              x: 314, y: 340, w: 188, h: 80,
+              title: 'REMOTE · ENABLED',
+              sub: 'Joystick → setpoints ±40',
+              desc: 'Chế độ lái xe chủ động. Tính setpoint vận tốc hai bánh sp1, sp2 trong dải ±40 và phát khung lệnh VTUN mỗi 80 ms.',
+              code: `if (tick80ms) {
+  Compute_DiffDrive(&sp1, &sp2);
+  Send_VTUN_Frame(sp1, sp2);
+}`,
+              tags: ['Driving', 'VTUN', '±40 Setpoint']
+            },
+            {
+              id: 'link', type: 'link',
+              x: 604, y: 340, w: 210, h: 80,
+              title: 'UART FRAMED LINK',
+              sub: 'USART1 TX → USART3 RX · 0x02..0x03',
+              desc: 'Đường truyền nối tiếp UART 9600 bps (có dây hoặc RF/Bluetooth serial bridge) đóng khung rõ ràng bằng STX (0x02) và ETX (0x03) để chống nhiễu đồng bộ khung.',
+              code: `// Protocol Framing
+// [0x02] <ASCII PAYLOAD> [0x03]
+// Examples:
+//   0x02 "STOP" 0x03
+//   0x02 "VTUN 24 18" 0x03
+//   0x02 "PTUN 500 500" 0x03`,
+              tags: ['9600 bps', 'STX 0x02', 'ETX 0x03', 'Serial Bridge']
+            },
+            {
+              id: 'cinit', type: 'init',
+              x: 1054, y: 100, w: 260, h: 74,
+              title: 'CAR · SYSTEM_INIT',
+              sub: '72 MHz / TIM / I2C / UART3 / RTOS',
+              desc: 'Khởi tạo toàn bộ ngoại vi trên xe UGV (TIM1/2/4, I2C1, USART3 DMA, IWDG) và khởi chạy nhân FreeRTOS.',
+              code: `SystemClock_Config(); // 72 MHz
+Peripherals_Init();
+xCmdQueue = xQueueCreate(5, sizeof(Cmd_t));
+vTaskStartScheduler();`,
+              tags: ['Car MCU', 'FreeRTOS', '72 MHz']
+            },
+            {
+              id: 'parse', type: 'link',
+              x: 1054, y: 340, w: 260, h: 80,
+              title: 'UART_Task · PARSE (P2)',
+              sub: 'IDLE IRQ → Decode → xCmdQueue',
+              desc: 'Tác vụ ưu tiên P2 được đánh thức bằng vTaskNotifyGiveFromISR khi ngắt USART3 IDLE kích hoạt. Tách khung 0x02..0x03, giải mã lệnh và đẩy vào hàng đợi xCmdQueue.',
+              code: `for (;;) {
+  ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+  while (RingBuf_ExtractFrame(frame)) {
+    if (Parse_Cmd(frame, &cmd))
+      xQueueSend(xCmdQueue, &cmd, 0);
+  }
+  flag_uart_alive = 1;
+}`,
+              tags: ['Priority 2', 'IDLE IRQ', 'xCmdQueue']
+            },
+            {
+              id: 'idle', type: 'stop',
+              x: 882, y: 610, w: 185, h: 78,
+              title: 'CAR · IDLE_STOP',
+              sub: 'PWM = 0 · wait command',
+              desc: 'Trạng thái dừng động cơ an toàn, đặt PWM = 0 và reset trạng thái tích phân của bộ điều khiển PID.',
+              code: `Motor_SetPWM(0, 0);
+PID_ResetAll();`,
+              tags: ['Idle Stop', 'PWM = 0']
+            },
+            {
+              id: 'vtun', type: 'active',
+              x: 1092, y: 610, w: 185, h: 78,
+              title: 'CAR · VTUN_ACTIVE',
+              sub: 'Encoder → Vel PID → PWM',
+              desc: 'Vòng điều khiển vận tốc 100 Hz trong Motor_Task (P3), bám setpoint vận tốc bánh trái/phải nhận từ Remote.',
+              code: `// 10 ms period (Motor_Task P3)
+Update_VelocityPID(sp1, sp2);
+Apply_TIM2_PWM();`,
+              tags: ['Velocity PID', '100 Hz']
+            },
+            {
+              id: 'ptun', type: 'active',
+              x: 1302, y: 610, w: 185, h: 78,
+              title: 'CAR · PTUN_ACTIVE',
+              sub: 'Encoder → Pos PID → PWM',
+              desc: 'Vòng điều khiển vị trí 100 Hz bám mục tiêu góc/quãng đường tuyệt đối từ hai bộ đếm encoder TIM1 & TIM4.',
+              code: `// 10 ms period (Motor_Task P3)
+Update_PositionPID(pos1, pos2);
+Apply_TIM2_PWM();`,
+              tags: ['Position PID', '100 Hz']
+            }
+          ],
+          edges: [
+            {
+              id: 'w1', from: 'rinit', to: 'rloop', kind: 'normal',
+              label: 'INIT_OK', labelPos: [270, 114],
+              pts: [[226, 137], [314, 137]]
+            },
+            {
+              id: 'w2', from: 'rloop', to: 'rstop', kind: 'normal',
+              label: 'initial / disabled', labelPos: [250, 244],
+              pts: [[370, 174], [370, 244], [132, 244], [132, 340]]
+            },
+            {
+              id: 'w3', from: 'rloop', to: 'rv', kind: 'normal',
+              label: 'SW_BTN_PRESSED', labelPos: [428, 276],
+              pts: [[428, 174], [428, 340]]
+            },
+            {
+              id: 'w4', from: 'rstop', to: 'rv', kind: 'normal',
+              label: 'BTN', labelPos: [270, 342],
+              pts: [[226, 362], [314, 362]]
+            },
+            {
+              id: 'w5', from: 'rv', to: 'rstop', kind: 'normal',
+              label: 'BTN', labelPos: [270, 418],
+              pts: [[314, 398], [226, 398]]
+            },
+            {
+              id: 'w6', from: 'rv', to: 'link', kind: 'normal',
+              label: 'VTUN / 80ms', labelPos: [553, 358],
+              pts: [[502, 380], [604, 380]]
+            },
+            {
+              id: 'w7', from: 'rstop', to: 'link', kind: 'normal',
+              label: 'STOP frame · 80 ms', labelPos: [420, 488],
+              pts: [[132, 420], [132, 488], [709, 488], [709, 420]]
+            },
+            {
+              id: 'w8', from: 'link', to: 'parse', kind: 'normal',
+              label: 'RX Frame + IDLE IRQ', labelPos: [934, 358],
+              pts: [[814, 380], [1054, 380]]
+            },
+            {
+              id: 'w9', from: 'cinit', to: 'parse', kind: 'normal',
+              label: 'Start Scheduler / Notify', labelPos: [1184, 255],
+              pts: [[1184, 174], [1184, 340]]
+            },
+            {
+              id: 'w10', from: 'parse', to: 'idle', kind: 'normal',
+              label: 'CMD_STOP', labelPos: [974, 542],
+              pts: [[1102, 420], [1102, 494], [974, 494], [974, 610]]
+            },
+            {
+              id: 'w11', from: 'parse', to: 'vtun', kind: 'normal',
+              label: 'CMD_VTUN', labelPos: [1184, 542],
+              pts: [[1184, 420], [1184, 610]]
+            },
+            {
+              id: 'w12', from: 'parse', to: 'ptun', kind: 'normal',
+              label: 'CMD_PTUN', labelPos: [1394, 542],
+              pts: [[1266, 420], [1266, 494], [1394, 494], [1394, 610]]
+            },
+            /* Bottom nested U-corridors (Strictly zero crossings) */
+            {
+              id: 'w13', from: 'idle', to: 'vtun', kind: 'normal',
+              label: 'CMD_VTUN', labelPos: [1080, 728],
+              pts: [[1030, 688], [1030, 728], [1130, 728], [1130, 688]]
+            },
+            {
+              id: 'w14', from: 'vtun', to: 'idle', kind: 'normal',
+              label: 'CMD_STOP', labelPos: [1065, 774],
+              pts: [[1168, 688], [1168, 774], [964, 774], [964, 688]]
+            },
+            {
+              id: 'w15', from: 'vtun', to: 'ptun', kind: 'normal',
+              label: 'CMD_PTUN', labelPos: [1292, 728],
+              pts: [[1242, 688], [1242, 728], [1342, 728], [1342, 688]]
+            },
+            {
+              id: 'w16', from: 'ptun', to: 'vtun', kind: 'normal',
+              label: 'CMD_VTUN', labelPos: [1300, 774],
+              pts: [[1396, 688], [1396, 774], [1205, 774], [1205, 688]]
+            }
+          ]
+        },
+
+        /* -----------------------------------------------------------------------
+         * TAB 4: FreeRTOS Scheduler & Preemption Architecture (+ Gantt below)
+         * ----------------------------------------------------------------------- */
+        rtos: {
+          id: 'rtos',
+          tabLabel: '04 · FreeRTOS Scheduler',
+          title: '04 · FreeRTOS Event, Preemption & IPC Architecture',
+          meta: 'Nguồn: EE4053_FreeRTOS_Scheduler_Visualizer · Preemptive Scheduling (P3 > P2 > P1 > P0) · Direct-to-Task Notify · Queue & Mutex',
+          viewBox: [0, 0, 1440, 560],
+          hasGantt: true,
+          flow: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'm4', 'm5'],
+          zones: [
+            {
+              x: 16, y: 18, w: 1408, h: 158,
+              fill: '#F0F9FF', stroke: '#93C5FD',
+              bannerFill: '#E0F2FE', bannerH: 30,
+              title: 'ROW 1 · EVENT-DRIVEN UART PREEMPTION PATH (USART3 ISR → Priority 2)',
+              titleAlign: 'start', titleX: 30, titleY: 38, titleColor: '#0369A1'
+            },
+            {
+              x: 16, y: 214, w: 1408, h: 152,
+              fill: '#F0FDF4', stroke: '#86EFAC',
+              bannerFill: '#DCFCE7', bannerH: 30,
+              title: 'ROW 2 · PERIODIC MOTOR REAL-TIME PATH (SysTick 10 ms / 100 Hz → Priority 3 Highest)',
+              titleAlign: 'start', titleX: 30, titleY: 234, titleColor: '#15803D'
+            },
+            {
+              x: 16, y: 398, w: 1408, h: 146,
+              fill: '#FFFBEB', stroke: '#FCD34D',
+              bannerFill: '#FEF3C7', bannerH: 30,
+              title: 'ROW 3 · LOW-PRIORITY DISPLAY (P1 · I2C Mutex) & WATCHDOG SUPERVISION (P0 · IdleHook)',
+              titleAlign: 'start', titleX: 30, titleY: 418, titleColor: '#B45309'
+            }
+          ],
+          nodes: [
+            /* Row 1 */
+            {
+              id: 'u1', type: 'hw',
+              x: 28, y: 68, w: 174, h: 74,
+              title: 'USART3 RX Frame',
+              sub: 'DMA Circular · 9600 bps',
+              desc: 'Ngoại vi USART3 thu luồng byte khung lệnh từ RemoteControl trực tiếp vào bộ đệm vòng (ring buffer) nhờ DMA mà không chiếm CPU.',
+              code: `HAL_UART_Receive_DMA(&huart3, rxRingBuf, RX_BUF_LEN);
+__HAL_UART_ENABLE_IT(&huart3, UART_IT_IDLE);`,
+              tags: ['USART3', 'DMA RX', 'Zero-Copy']
+            },
+            {
+              id: 'u2', type: 'fault',
+              x: 244, y: 68, w: 174, h: 74,
+              title: 'USART3 IDLE IRQ',
+              sub: 'End-of-frame hardware ISR',
+              desc: 'Khi đường dây RX rảnh 1 thời gian ký tự sau byte cuối khung, phần cứng phát sinh ngắt IDLE để báo có khung mới sẵn sàng.',
+              code: `void USART3_IRQHandler(void) {
+  if (__HAL_UART_GET_FLAG(&huart3, UART_FLAG_IDLE)) {
+    __HAL_UART_CLEAR_IDLEFLAG(&huart3);
+    // Defer parsing to UART_Task
+  }
+}`,
+              tags: ['Hardware ISR', 'IDLE Flag', 'Low Latency']
+            },
+            {
+              id: 'u3', type: 'link',
+              x: 460, y: 68, w: 198, h: 74,
+              title: 'vTaskNotifyGiveFromISR()',
+              sub: 'Lightweight ISR → Task wake',
+              desc: 'Cơ chế thông báo trực tiếp từ ISR siêu nhẹ (nhanh hơn binary semaphore) giúp đánh thức UART_Task và gọi portYIELD_FROM_ISR nếu cần chuyển ngữ cảnh ngay.',
+              code: `BaseType_t xHigherWoken = pdFALSE;
+vTaskNotifyGiveFromISR(uartTaskHandle, &xHigherWoken);
+portYIELD_FROM_ISR(xHigherWoken);`,
+              tags: ['Task Notify', 'FromISR', 'Context Switch']
+            },
+            {
+              id: 'u4', type: 'super',
+              x: 700, y: 68, w: 186, h: 74,
+              title: 'UART_Task (P2) Ready',
+              sub: 'Unblocked · Parses frame',
+              desc: 'UART_Task (ưu tiên P2) chuyển từ Blocked sang Ready ngay khi nhận thông báo từ ISR, đọc ring buffer và giải mã lệnh.',
+              code: `ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+Parse_ProtocolFrames();`,
+              tags: ['Priority 2', 'Event-Driven']
+            },
+            {
+              id: 'u5', type: 'active',
+              x: 928, y: 68, w: 184, h: 74,
+              title: 'Preempts LCD / Idle',
+              sub: 'P2 > P1 (LCD) & P0 (Idle)',
+              desc: 'Nhờ ưu tiên P2 cao hơn LCD_Task (P1) và Idle (P0), bộ lập lịch lập tức tạm ngưng LCD/Idle để UART_Task chạy (nhưng vẫn nhường CPU cho Motor_Task P3).',
+              code: `// Priority order:
+// Motor_Task (3) > UART_Task (2) > LCD_Task (1) > Idle (0)`,
+              tags: ['Preemption', 'P2 > P1/P0']
+            },
+            {
+              id: 'u6', type: 'link',
+              x: 1154, y: 68, w: 254, h: 74,
+              title: 'xCmdQueue (len 5)',
+              sub: 'Thread-safe command FIFO',
+              desc: 'Hàng đợi FreeRTOS chứa tối đa 5 cấu trúc lệnh Cmd_t (loại lệnh, sp1, sp2, Kp/Ki/Kd) tách biệt hoàn toàn tốc độ truyền thông UART với chu kỳ điều khiển PID 100 Hz.',
+              code: `xQueueSend(xCmdQueue, &decodedCmd, 0);
+flag_uart_alive = 1;`,
+              tags: ['FreeRTOS Queue', 'Depth = 5', 'IPC']
+            },
+            /* Row 2 */
+            {
+              id: 'm1', type: 'init',
+              x: 28, y: 264, w: 224, h: 76,
+              title: 'SysTick 1 ms (DelayUntil 10 ms)',
+              sub: 'Deterministic 100 Hz release',
+              desc: 'Ngắt SysTick 1 kHz cập nhật tick FreeRTOS. Hàm vTaskDelayUntil(&xLastWake, pdMS_TO_TICKS(10)) bảo đảm chu kỳ lấy mẫu PID đúng 10 ms không bị trôi tích lũy.',
+              code: `TickType_t xLastWake = xTaskGetTickCount();
+for (;;) {
+  vTaskDelayUntil(&xLastWake, pdMS_TO_TICKS(10));
+  // 100 Hz deterministic execution
+}`,
+              tags: ['SysTick 1ms', 'vTaskDelayUntil', '100 Hz']
+            },
+            {
+              id: 'm2', type: 'active',
+              x: 298, y: 264, w: 204, h: 76,
+              title: 'Motor_Task (P3) Ready',
+              sub: 'Highest user priority (P3)',
+              desc: 'Tác vụ thời gian thực cứng (hard real-time) có mức ưu tiên cao nhất trong hệ thống để đảm bảo độ trễ jitter cực nhỏ cho vòng kín PID.',
+              code: `xTaskCreate(Motor_Task, "Motor", 256, NULL, 3, &motorHandle);`,
+              tags: ['Priority 3', 'Real-Time']
+            },
+            {
+              id: 'm3', type: 'super',
+              x: 548, y: 264, w: 224, h: 76,
+              title: 'Preempts UART / LCD / Idle',
+              sub: 'P3 preempts all lower tasks',
+              desc: 'Ngay khi đến mốc 10 ms, nếu UART_Task (P2) hoặc LCD_Task (P1) đang chạy, FreeRTOS lập tức chuyển ngữ cảnh sang Motor_Task (P3).',
+              code: `// Preemptive kernel:
+// #define configUSE_PREEMPTION   1
+// #define configUSE_TIME_SLICING 0`,
+              tags: ['Hard Preempt', 'Zero Starvation']
+            },
+            {
+              id: 'm4', type: 'active',
+              x: 822, y: 264, w: 268, h: 76,
+              title: 'Reads xCmdQueue + Enc + PID',
+              sub: 'Non-blocking queue · TIM1/4 · PID',
+              desc: 'Đọc lệnh mới nhất từ xCmdQueue với timeout = 0 (không bao giờ block), đọc số xung encoder TIM1/TIM4, thực thi thuật toán PID kép và dựng cờ flag_motor_alive = 1.',
+              code: `while (xQueueReceive(xCmdQueue, &cmd, 0) == pdPASS) {
+  Apply_Command(&cmd);
+}
+Read_Encoders_TIM1_TIM4();
+Compute_DualPID();
+flag_motor_alive = 1;`,
+              tags: ['xQueueReceive(0)', 'Dual PID', 'motor_alive']
+            },
+            {
+              id: 'm5', type: 'hw',
+              x: 1142, y: 264, w: 266, h: 76,
+              title: 'TIM2 PWM + DMA Telemetry',
+              sub: '4-ch H-Bridge PWM · 25 Hz TX',
+              desc: 'Cập nhật thanh ghi CCR của TIM2 điều khiển động cơ trái/phải và khởi chạy truyền khung telemetry không chặn (USART3 DMA TX) mỗi 4 chu kỳ (40 ms = 25 Hz).',
+              code: `TIM2->CCR1 = pwmL_fwd; TIM2->CCR2 = pwmL_rev;
+TIM2->CCR3 = pwmR_fwd; TIM2->CCR4 = pwmR_rev;
+if (++cnt == 4) { cnt = 0; HAL_UART_Transmit_DMA(&huart3, txBuf, len); }`,
+              tags: ['TIM2 PWM', 'DMA TX 25Hz', 'Non-blocking']
+            },
+            /* Row 3 */
+            {
+              id: 'l1', type: 'stop',
+              x: 28, y: 446, w: 204, h: 74,
+              title: 'LCD_Task (P1 · 150 ms)',
+              sub: 'Periodic UI refresh',
+              desc: 'Tác vụ ưu tiên thấp nhất trong nhóm ứng dụng (P1), chạy mỗi 150 ms để hiển thị chế độ, setpoint và tốc độ thực tế lên LCD1602 mà không cản trở điều khiển động cơ.',
+              code: `for (;;) {
+  if (xSemaphoreTake(xI2CMutex, pdMS_TO_TICKS(50)) == pdTRUE) {
+    LCD1602_UpdateScreen(&stateSnapshot);
+    xSemaphoreGive(xI2CMutex);
+  }
+  vTaskDelay(pdMS_TO_TICKS(150));
+}`,
+              tags: ['Priority 1', '150 ms', 'Soft Real-Time']
+            },
+            {
+              id: 'l2', type: 'link',
+              x: 294, y: 446, w: 214, h: 74,
+              title: 'xI2CMutex (50 ms timeout)',
+              sub: 'Priority inheritance guard',
+              desc: 'Mutex bảo vệ bus I2C1 dùng chung, có timeout 50 ms giúp tác vụ không bao giờ treo vô hạn nếu thiết bị I2C lỗi đường truyền.',
+              code: `xI2CMutex = xSemaphoreCreateMutex();
+// Bounded wait: pdMS_TO_TICKS(50)`,
+              tags: ['Mutex', '50 ms Timeout', 'Priority Inheritance']
+            },
+            {
+              id: 'l3', type: 'hw',
+              x: 570, y: 446, w: 196, h: 74,
+              title: 'LCD1602 (I2C1)',
+              sub: 'PCF8574 backpack display',
+              desc: 'Màn hình ký tự 16×2 giao tiếp qua PCF8574 I2C1, hiển thị trạng thái IDLE/VTUN/PTUN và vận tốc đo được.',
+              code: `// Line 1: "MODE: VTUN  100Hz"
+// Line 2: "L:+24.0  R:+23.8"`,
+              tags: ['I2C1', 'LCD1602', 'PCF8574']
+            },
+            {
+              id: 'w1', type: 'super',
+              x: 828, y: 446, w: 222, h: 74,
+              title: 'Alive Health Flags',
+              sub: 'flag_uart_alive && flag_motor_alive',
+              desc: 'Cơ chế giám sát sống (software heartbeat): chỉ hợp lệ khi cả tác vụ truyền thông UART lẫn tác vụ điều khiển Motor đều hoàn thành chu kỳ làm việc.',
+              code: `volatile uint8_t flag_uart_alive = 0;
+volatile uint8_t flag_motor_alive = 0;`,
+              tags: ['Heartbeat', 'Dual-Task Check']
+            },
+            {
+              id: 'w2', type: 'init',
+              x: 1094, y: 446, w: 132, h: 74,
+              title: 'IdleHook (P0)',
+              sub: 'Lowest priority',
+              desc: 'Hàm hook chạy ở ngữ cảnh Idle Task (P0) khi CPU rảnh, kiểm tra hai cờ alive và kích hoạt nạp lại Watchdog.',
+              code: `if (flag_uart_alive && flag_motor_alive) {
+  flag_uart_alive = flag_motor_alive = 0;
+  HAL_IWDG_Refresh(&hiwdg);
+}`,
+              tags: ['Priority 0', 'IdleHook']
+            },
+            {
+              id: 'w3', type: 'fault',
+              x: 1268, y: 446, w: 140, h: 74,
+              title: 'IWDG Refresh',
+              sub: '6 s hardware WDG',
+              desc: 'Bộ đếm Watchdog độc lập chạy bằng bộ dao động LSI. Nếu quá 6 giây không được refresh sẽ tự động reset MCU để phục hồi hệ thống.',
+              code: `HAL_IWDG_Refresh(&hiwdg); // Reset 6s counter`,
+              tags: ['IWDG 6s', 'Fail-Safe']
+            }
+          ],
+          edges: [
+            /* Row 1 chain */
+            { id: 'r1', from: 'u1', to: 'u2', kind: 'normal', label: 'End', labelPos: [223, 86], pts: [[202, 105], [244, 105]] },
+            { id: 'r2', from: 'u2', to: 'u3', kind: 'fault',  label: 'ISR', labelPos: [439, 86], pts: [[418, 105], [460, 105]] },
+            { id: 'r3', from: 'u3', to: 'u4', kind: 'normal', label: 'Wake', labelPos: [679, 86], pts: [[658, 105], [700, 105]] },
+            { id: 'r4', from: 'u4', to: 'u5', kind: 'normal', label: 'Sched', labelPos: [907, 86], pts: [[886, 105], [928, 105]] },
+            { id: 'r5', from: 'u5', to: 'u6', kind: 'normal', label: 'Send', labelPos: [1133, 86], pts: [[1112, 105], [1154, 105]] },
+            /* Cross-row IPC arrow: xCmdQueue (Row 1) -> Reads xCmdQueue (Row 2) */
+            {
+              id: 'r_ipc', from: 'u6', to: 'm4', kind: 'normal',
+              label: 'xQueueReceive(0) · Non-blocking IPC', labelPos: [1118, 195],
+              pts: [[1281, 142], [1281, 195], [956, 195], [956, 264]]
+            },
+            /* Row 2 chain */
+            { id: 'r6', from: 'm1', to: 'm2', kind: 'normal', label: '10ms', labelPos: [275, 282], pts: [[252, 302], [298, 302]] },
+            { id: 'r7', from: 'm2', to: 'm3', kind: 'normal', label: 'P3', labelPos: [525, 282], pts: [[502, 302], [548, 302]] },
+            { id: 'r8', from: 'm3', to: 'm4', kind: 'normal', label: 'Run', labelPos: [797, 282], pts: [[772, 302], [822, 302]] },
+            { id: 'r9', from: 'm4', to: 'm5', kind: 'normal', label: 'PWM', labelPos: [1116, 282], pts: [[1090, 302], [1142, 302]] },
+            /* Row 2 -> Row 3 heartbeat */
+            {
+              id: 'r_hb', from: 'm4', to: 'w1', kind: 'normal',
+              label: 'set motor_alive', labelPos: [939, 382],
+              pts: [[939, 340], [939, 446]]
+            },
+            /* Row 3 LCD bidirectional mutex */
+            { id: 'r10', from: 'l1', to: 'l2', kind: 'normal', label: 'Take', labelPos: [263, 456], pts: [[232, 470], [294, 470]] },
+            { id: 'r11', from: 'l2', to: 'l1', kind: 'normal', label: 'Give', labelPos: [263, 514], pts: [[294, 498], [232, 498]] },
+            { id: 'r12', from: 'l2', to: 'l3', kind: 'normal', label: 'I2C TX', labelPos: [539, 456], pts: [[508, 470], [570, 470]] },
+            { id: 'r13', from: 'l3', to: 'l2', kind: 'normal', label: 'ACK', labelPos: [539, 514], pts: [[570, 498], [508, 498]] },
+            /* Row 3 Watchdog chain */
+            { id: 'r14', from: 'w1', to: 'w2', kind: 'normal', label: 'AND', labelPos: [1072, 464], pts: [[1050, 483], [1094, 483]] },
+            { id: 'r15', from: 'w2', to: 'w3', kind: 'fault',  label: 'Feed', labelPos: [1247, 464], pts: [[1226, 483], [1268, 483]] }
+          ]
+        },
+
+        /* -----------------------------------------------------------------------
+         * TAB 5: HybridBot Control Loop & Signal Flow (EE4053_System_Simulator)
+         * ----------------------------------------------------------------------- */
+        control: {
+          id: 'control',
+          tabLabel: '05 · Control Loop & Signal Flow',
+          title: '05 · HybridBot End-to-End Closed-Loop Control & Signal Flow',
+          meta: 'Nguồn: EE4053_System_Simulator · Hardware & Software Closed-Loop Signal Flow · Remote Mixing → UART → FreeRTOS PID → Encoders',
+          viewBox: [0, 0, 1540, 690],
+          flow: ['joy', 'mix', 'framer', 'rx', 'uart_task', 'queue', 'motor_task', 'pwm_plant', 'enc', 'motor_task'],
+          zones: [
+            {
+              x: 20, y: 18, w: 424, h: 462,
+              fill: '#F0F9FF', stroke: '#7DD3FC',
+              bannerFill: '#E0F2FE', bannerH: 38,
+              title: '1 · REMOTE INPUT & MIXING (STM32 Remote)',
+              titleAlign: 'middle', titleX: 232, titleY: 42, titleColor: '#0369A1'
+            },
+            {
+              x: 472, y: 18, w: 424, h: 652,
+              fill: '#EFF6FF', stroke: '#93C5FD',
+              bannerFill: '#DBEAFE', bannerH: 38,
+              title: '2 · UART COMMS, IPC & DISPLAY (FreeRTOS)',
+              titleAlign: 'middle', titleX: 684, titleY: 42, titleColor: '#1D4ED8'
+            },
+            {
+              x: 924, y: 18, w: 596, h: 652,
+              fill: '#F0FDF4', stroke: '#86EFAC',
+              bannerFill: '#DCFCE7', bannerH: 38,
+              title: '3 · REAL-TIME MOTOR CONTROL & FEEDBACK (100 Hz Loop)',
+              titleAlign: 'middle', titleX: 1222, titleY: 42, titleColor: '#15803D'
+            }
+          ],
+          nodes: [
+            /* Zone 1: Remote */
+            {
+              id: 'joy', type: 'hw',
+              x: 40, y: 78, w: 186, h: 72,
+              title: 'KY-023 Joystick',
+              sub: 'PA1/PA2 · ADC1 12-bit',
+              desc: 'Cảm biến cần gạt 2 trục analog X/Y đưa vào hai kênh ADC1 12-bit (dải 0..4095) trên vi điều khiển Remote STM32F103.',
+              code: `uint16_t adcX = Read_ADC_Channel(ADC_CHANNEL_1); // PA1
+uint16_t adcY = Read_ADC_Channel(ADC_CHANNEL_2); // PA2`,
+              tags: ['KY-023', 'PA1 / PA2', 'ADC 12-bit']
+            },
+            {
+              id: 'sw', type: 'hw',
+              x: 242, y: 78, w: 182, h: 72,
+              title: 'Enable Switch',
+              sub: 'PA0 · Debounce 50 ms',
+              desc: 'Nút nhấn tích hợp trên PA0 kèm thuật toán chống dội 50 ms để bật/tắt trạng thái cho phép điều khiển xe (controlEnabled).',
+              code: `if (Debounce_FallingEdge(GPIOA, GPIO_PIN_0, 50)) {
+  controlEnabled = !controlEnabled;
+}`,
+              tags: ['PA0', 'Debounce 50ms', 'Safety Toggle']
+            },
+            {
+              id: 'mix', type: 'super',
+              x: 82, y: 222, w: 300, h: 76,
+              title: 'Deadzone & Diff-Drive Mix',
+              sub: 'DZ ±350 · sp1, sp2 ∈ [-40, +40]',
+              desc: 'Loại nhiễu quanh vị trí giữa bằng vùng chết ±350, chuẩn hóa giá trị tuyến tính/góc quay rồi trộn lái vi sai tạo setpoint vận tốc cho bánh trái (sp1) và bánh phải (sp2) giới hạn trong [-40, +40].',
+              code: `int16_t dx = ApplyDeadzone(adcX - midX, 350);
+int16_t dy = ApplyDeadzone(adcY - midY, 350);
+sp1 = Clamp((dy + dx) * 40 / 1700, -40, 40);
+sp2 = Clamp((dy - dx) * 40 / 1700, -40, 40);`,
+              tags: ['Deadzone ±350', 'Diff-Drive', 'Clamp ±40']
+            },
+            {
+              id: 'framer', type: 'link',
+              x: 82, y: 374, w: 300, h: 76,
+              title: 'UART Framer · USART1',
+              sub: '0x02..0x03 · 9600 bps · 80 ms',
+              desc: 'Đóng gói bản tin ASCII giữa STX (0x02) và ETX (0x03), phát định kỳ mỗi 80 ms qua USART1 (9600 bps). Gửi VTUN khi bật lái và STOP khi tắt lái.',
+              code: `// Every 80 ms:
+txLen = snprintf(txBuf, 32, "\\x02%s\\x03",
+  controlEnabled ? vtunStr : "STOP");
+HAL_UART_Transmit(&huart1, (uint8_t*)txBuf, txLen, 20);`,
+              tags: ['USART1', '0x02..0x03', '80 ms Period']
+            },
+            /* Zone 2: Comms & IPC */
+            {
+              id: 'rx', type: 'hw',
+              x: 520, y: 374, w: 328, h: 76,
+              title: 'USART3 RX Ring Buffer + IDLE IRQ',
+              sub: 'DMA Circular · Zero-drop reception',
+              desc: 'Kênh DMA vòng nhận dữ liệu từ USART3 vào ring buffer liên tục. Ngắt phần cứng UART IDLE đánh thức tác vụ xử lý ngay khi kết thúc khung lệnh.',
+              code: `// USART3 IDLE ISR
+__HAL_UART_CLEAR_IDLEFLAG(&huart3);
+vTaskNotifyGiveFromISR(uartTaskHandle, &xHigherWoken);`,
+              tags: ['USART3 RX', 'DMA Ring', 'IDLE IRQ']
+            },
+            {
+              id: 'uart_task', type: 'link',
+              x: 520, y: 222, w: 328, h: 76,
+              title: 'UART_Task (P2): Decode & Parse',
+              sub: 'VTUN / PTUN / SPID / STOP',
+              desc: 'Tách khung hợp lệ giữa 0x02 và 0x03, kiểm tra cú pháp và chuyển đổi tham số lệnh (chế độ tốc độ, vị trí, hệ số PID hoặc dừng khẩn) thành struct Cmd_t.',
+              code: `if (strncmp(tok, "VTUN", 4) == 0) {
+  cmd.type = CMD_VTUN;
+  sscanf(tok + 5, "%f %f", &cmd.sp1, &cmd.sp2);
+  xQueueSend(xCmdQueue, &cmd, 0);
+}`,
+              tags: ['Priority 2', 'Parser', 'VTUN/PTUN/SPID']
+            },
+            {
+              id: 'queue', type: 'super',
+              x: 520, y: 78, w: 328, h: 72,
+              title: 'FreeRTOS xCmdQueue',
+              sub: 'Depth = 5 · Thread-safe IPC',
+              desc: 'Hàng đợi trung gian an toàn đa luồng giữa UART_Task (P2) và Motor_Task (P3), hấp thụ chênh lệch tần số giữa gói tin 80 ms và vòng lặp điều khiển 10 ms.',
+              code: `QueueHandle_t xCmdQueue = xQueueCreate(5, sizeof(Cmd_t));`,
+              tags: ['xCmdQueue', 'Depth 5', 'Decoupling']
+            },
+            {
+              id: 'lcd', type: 'stop',
+              x: 520, y: 572, w: 328, h: 76,
+              title: 'LCD_Task (P1 · 150 ms) → LCD1602',
+              sub: 'Protected by xI2CMutex (I2C1)',
+              desc: 'Cập nhật giao diện LCD1602 qua bus I2C1 mỗi 150 ms với xI2CMutex (timeout 50 ms), hiển thị chế độ hiện hành và phản hồi tốc độ/vị trí từ encoder.',
+              code: `if (xSemaphoreTake(xI2CMutex, pdMS_TO_TICKS(50))) {
+  LCD_PrintStatus(mode, measL, measR);
+  xSemaphoreGive(xI2CMutex);
+}`,
+              tags: ['Priority 1', '150 ms', 'I2C1 Mutex', 'LCD1602']
+            },
+            /* Zone 3: Motor Control & Feedback */
+            {
+              id: 'motor_task', type: 'active',
+              x: 960, y: 74, w: 344, h: 78,
+              title: 'Motor_Task (P3 · 100 Hz / 10 ms)',
+              sub: 'Dual PID Controller (Kp, Ki, Kd)',
+              desc: 'Tác vụ điều khiển vòng kín ưu tiên cao nhất (P3). Nhận lệnh từ xCmdQueue, so sánh với tín hiệu phản hồi từ TIM1/TIM4 Encoders và tính toán đầu ra PID hai bánh với chống bão hòa tích phân (anti-windup).',
+              code: `err1 = sp1 - fb1; err2 = sp2 - fb2;
+u1 = PID_Update(&pid1, err1, 0.01f);
+u2 = PID_Update(&pid2, err2, 0.01f);
+Motor_WriteTIM2_PWM(u1, u2);`,
+              tags: ['Priority 3', '100 Hz PID', 'Anti-Windup']
+            },
+            {
+              id: 'pwm_plant', type: 'hw',
+              x: 960, y: 222, w: 344, h: 76,
+              title: 'TIM2 PWM (CH1..CH4) → H-Bridge',
+              sub: 'Dual DC Motors · Differential Plant',
+              desc: 'Timer TIM2 phát 4 kênh xung PWM điều khiển chiều và tốc độ qua mạch cầu H cấp công suất cho hai động cơ DC giảm tốc của robot HybridBot.',
+              code: `// CH1/CH2: Left Motor · CH3/CH4: Right Motor
+__HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, dutyL_A);
+__HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_3, dutyR_A);`,
+              tags: ['TIM2 PWM', 'H-Bridge', 'Dual DC Motors']
+            },
+            {
+              id: 'enc', type: 'hw',
+              x: 960, y: 374, w: 344, h: 76,
+              title: 'TIM4 & TIM1 Quadrature Encoders',
+              sub: '4× edge counting · Velocity & Position',
+              desc: 'Hai bộ timer cấu hình chế độ Encoder Interface đọc trực tiếp pha A/B từ hai encoder động cơ, cung cấp phản hồi vận tốc và vị trí chính xác khép kín vòng điều khiển.',
+              code: `int16_t dCntL = (int16_t)__HAL_TIM_GET_COUNTER(&htim4);
+int16_t dCntR = (int16_t)__HAL_TIM_GET_COUNTER(&htim1);
+__HAL_TIM_SET_COUNTER(&htim4, 0);
+__HAL_TIM_SET_COUNTER(&htim1, 0);`,
+              tags: ['TIM4 / TIM1', 'Quadrature 4x', 'Closed-Loop Sensor']
+            },
+            {
+              id: 'telem', type: 'link',
+              x: 960, y: 572, w: 344, h: 76,
+              title: 'USART3 DMA TX (25 Hz Telemetry)',
+              sub: 'Non-blocking feedback stream (40 ms)',
+              desc: 'Phát gói telemetry định kỳ 25 Hz (mỗi 4 chu kỳ Motor_Task) bằng DMA để theo dõi đáp ứng PID (setpoint vs measured) trên máy tính mà không làm tăng tải CPU.',
+              code: `// Executed every 4th 10ms cycle -> 25 Hz
+len = snprintf(dmaTxBuf, 64, "T,%.2f,%.2f,%.2f,%.2f\\r\\n",
+               sp1, fb1, sp2, fb2);
+HAL_UART_Transmit_DMA(&huart3, (uint8_t*)dmaTxBuf, len);`,
+              tags: ['DMA TX', '25 Hz', 'PID Plotting']
+            }
+          ],
+          edges: [
+            /* Zone 1 */
+            { id: 'k1', from: 'joy', to: 'mix', kind: 'normal', label: 'ADC X / Y', labelPos: [133, 185], pts: [[133, 150], [133, 222]] },
+            { id: 'k2', from: 'sw', to: 'mix', kind: 'normal', label: 'enable', labelPos: [333, 185], pts: [[333, 150], [333, 222]] },
+            { id: 'k3', from: 'mix', to: 'framer', kind: 'normal', label: 'sp1, sp2 / STOP', labelPos: [232, 336], pts: [[232, 298], [232, 374]] },
+            /* Zone 1 -> Zone 2 */
+            { id: 'k4', from: 'framer', to: 'rx', kind: 'normal', label: 'UART 9600', labelPos: [451, 392], pts: [[382, 412], [520, 412]] },
+            /* Zone 2 */
+            { id: 'k5', from: 'rx', to: 'uart_task', kind: 'normal', label: 'NotifyFromISR', labelPos: [684, 336], pts: [[684, 374], [684, 298]] },
+            { id: 'k6', from: 'uart_task', to: 'queue', kind: 'normal', label: 'xQueueSend', labelPos: [684, 186], pts: [[684, 222], [684, 150]] },
+            /* Zone 2 -> Zone 3 */
+            { id: 'k7', from: 'queue', to: 'motor_task', kind: 'normal', label: 'xQueueReceive', labelPos: [904, 92], pts: [[848, 114], [960, 114]] },
+            /* Zone 3 Forward */
+            { id: 'k8', from: 'motor_task', to: 'pwm_plant', kind: 'normal', label: 'PWM Duty CH1..4', labelPos: [1132, 187], pts: [[1132, 152], [1132, 222]] },
+            { id: 'k9', from: 'pwm_plant', to: 'enc', kind: 'normal', label: 'Shaft Rotation', labelPos: [1132, 336], pts: [[1132, 298], [1132, 374]] },
+            /* Zone 3 Closed-Loop Feedback (Right inner corridor x = 1396) */
+            {
+              id: 'k10', from: 'enc', to: 'motor_task', kind: 'normal',
+              label: 'Vel / Pos Feedback', labelPos: [1396, 260],
+              pts: [[1304, 412], [1396, 412], [1396, 130], [1304, 130]]
+            },
+            /* Zone 3 Telemetry Branch (Right outer corridor x = 1488, strictly nested outside x=1396) */
+            {
+              id: 'k11', from: 'motor_task', to: 'telem', kind: 'normal',
+              label: 'DMA TX · 25 Hz', labelPos: [1406, 610],
+              pts: [[1304, 92], [1488, 92], [1488, 610], [1304, 610]]
+            },
+            /* Feedback Snapshot to LCD_Task (Dedicated bottom-left corridor y = 516) */
+            {
+              id: 'k12', from: 'enc', to: 'lcd', kind: 'normal',
+              label: 'Encoder / Mode Snapshot', labelPos: [890, 516],
+              pts: [[1080, 450], [1080, 516], [684, 516], [684, 572]]
+            }
+          ]
+        }
+      };
+
+      const TAB_ORDER = ['remote', 'car', 'whole', 'rtos', 'control'];
+
+      /* =========================================================================
+       * 3. APPLICATION STATE
+       * ========================================================================= */
+      const state = {
+        activeTab: 'remote',
+        selectedNodeId: null,
+        selectedEdgeId: null,
+        showLabels: true,
+        zoom: 1,
+        flowTimer: null,
+        flowIdx: -1
+      };
+
+      /* =========================================================================
+       * 4. SVG GEOMETRY & ORTHOGONAL ROUTING ENGINE
+       * ========================================================================= */
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function svgEl(tag, attrs = {}, parent = null) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v !== undefined && v !== null && v !== '') {
+            el.setAttribute(k, String(v));
+          }
+        }
+        if (parent) parent.appendChild(el);
+        return el;
+      }
+
+      /**
+       * Builds a smooth orthogonal path with quadratic rounded corners (radius = 12px)
+       * and 2px target tip inset so arrowheads kiss box perimeters without overlap.
+       */
+      function buildOrthoPath(rawPts, radius = 12, endInset = 2) {
+        if (!rawPts || rawPts.length < 2) return '';
+        const pts = rawPts.map(p => [p[0], p[1]]);
+
+        // Inset final point by endInset px along incoming segment vector
+        const n = pts.length;
+        const dxEnd = pts[n - 1][0] - pts[n - 2][0];
+        const dyEnd = pts[n - 1][1] - pts[n - 2][1];
+        const lenEnd = Math.hypot(dxEnd, dyEnd);
+        if (lenEnd > endInset + 2) {
+          pts[n - 1][0] -= (dxEnd / lenEnd) * endInset;
+          pts[n - 1][1] -= (dyEnd / lenEnd) * endInset;
+        }
+
+        if (n === 2) {
+          return `M ${pts[0][0]} ${pts[0][1]} L ${pts[1][0]} ${pts[1][1]}`;
+        }
+
+        let d = `M ${pts[0][0]} ${pts[0][1]}`;
+        for (let i = 1; i < n - 1; i++) {
+          const prev = pts[i - 1];
+          const curr = pts[i];
+          const next = pts[i + 1];
+
+          const v1x = prev[0] - curr[0];
+          const v1y = prev[1] - curr[1];
+          const l1 = Math.hypot(v1x, v1y);
+
+          const v2x = next[0] - curr[0];
+          const v2y = next[1] - curr[1];
+          const l2 = Math.hypot(v2x, v2y);
+
+          if (l1 < 0.01 || l2 < 0.01) {
+            d += ` L ${curr[0]} ${curr[1]}`;
+            continue;
+          }
+
+          const r = Math.min(radius, l1 / 2, l2 / 2);
+          const p1x = curr[0] + (v1x / l1) * r;
+          const p1y = curr[1] + (v1y / l1) * r;
+          const p2x = curr[0] + (v2x / l2) * r;
+          const p2y = curr[1] + (v2y / l2) * r;
+
+          d += ` L ${p1x.toFixed(2)} ${p1y.toFixed(2)} Q ${curr[0]} ${curr[1]} ${p2x.toFixed(2)} ${p2y.toFixed(2)}`;
+        }
+        d += ` L ${pts[n - 1][0].toFixed(2)} ${pts[n - 1][1].toFixed(2)}`;
+        return d;
+      }
+
+      /**
+       * Builds a smooth cubic Bezier self-loop with 2px tangential tip inset.
+       */
+      function buildLoopPath(loop, endInset = 2) {
+        const [sx, sy] = loop.start;
+        const [c1x, c1y] = loop.c1;
+        const [c2x, c2y] = loop.c2;
+        let [ex, ey] = loop.end;
+
+        const dx = ex - c2x;
+        const dy = ey - c2y;
+        const len = Math.hypot(dx, dy);
+        if (len > endInset + 1) {
+          ex -= (dx / len) * endInset;
+          ey -= (dy / len) * endInset;
+        }
+        return `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${ex.toFixed(2)} ${ey.toFixed(2)}`;
+      }
+
+      /* =========================================================================
+       * 5. POST-RENDER BOUNDING-BOX COLLISION-AVOIDANCE ENGINE
+       * ========================================================================= */
+      function rectsOverlap(a, b) {
+        return !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
+      }
+
+      function runLabelCollisionAvoidance(svg, diagram) {
+        const [vbX, vbY, vbW, vbH] = diagram.viewBox;
+        const nodeBoxes = diagram.nodes.map(n => ({
+          x: n.x - 6, y: n.y - 6, w: n.w + 12, h: n.h + 12
+        }));
+
+        const labelGroups = Array.from(svg.querySelectorAll('.svg-edge-label'));
+        const pills = labelGroups.map(g => {
+          const rect = g.querySelector('rect');
+          const base = {
+            x: parseFloat(rect.getAttribute('x')),
+            y: parseFloat(rect.getAttribute('y')),
+            w: parseFloat(rect.getAttribute('width')),
+            h: parseFloat(rect.getAttribute('height'))
+          };
+          return { g, dx: 0, dy: 0, base };
+        });
+
+        function boxOf(p, pad = 3) {
+          return {
+            x: p.base.x + p.dx - pad,
+            y: p.base.y + p.dy - pad,
+            w: p.base.w + pad * 2,
+            h: p.base.h + pad * 2
+          };
+        }
+
+        // Up to 24 relaxation iterations to eliminate any incidental overlap
+        for (let iter = 0; iter < 24; iter++) {
+          let moved = false;
+
+          for (let i = 0; i < pills.length; i++) {
+            const p = pills[i];
+            const pb = boxOf(p, 3);
+
+            // Check against all nodes
+            for (const nb of nodeBoxes) {
+              if (rectsOverlap(pb, nb)) {
+                const overlapLeft = (pb.x + pb.w) - nb.x;
+                const overlapRight = (nb.x + nb.w) - pb.x;
+                const overlapTop = (pb.y + pb.h) - nb.y;
+                const overlapBottom = (nb.y + nb.h) - pb.y;
+                const minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
+                if (minOverlap === overlapTop) p.dy -= (overlapTop + 2);
+                else if (minOverlap === overlapBottom) p.dy += (overlapBottom + 2);
+                else if (minOverlap === overlapLeft) p.dx -= (overlapLeft + 2);
+                else p.dx += (overlapRight + 2);
+                moved = true;
+              }
+            }
+
+            // Check against other label pills
+            for (let j = i + 1; j < pills.length; j++) {
+              const q = pills[j];
+              const a = boxOf(p, 3);
+              const b = boxOf(q, 3);
+              if (rectsOverlap(a, b)) {
+                const overlapY = Math.min(a.y + a.h - b.y, b.y + b.h - a.y);
+                const overlapX = Math.min(a.x + a.w - b.x, b.x + b.w - a.x);
+                if (overlapY <= overlapX) {
+                  const push = overlapY / 2 + 2;
+                  if (a.y <= b.y) { p.dy -= push; q.dy += push; }
+                  else { p.dy += push; q.dy -= push; }
+                } else {
+                  const push = overlapX / 2 + 2;
+                  if (a.x <= b.x) { p.dx -= push; q.dx += push; }
+                  else { p.dx += push; q.dx -= push; }
+                }
+                moved = true;
+              }
+            }
+
+            // Clamp safely inside viewBox
+            const minDx = vbX + 8 - p.base.x;
+            const maxDx = vbX + vbW - 8 - (p.base.x + p.base.w);
+            const minDy = vbY + 8 - p.base.y;
+            const maxDy = vbY + vbH - 8 - (p.base.y + p.base.h);
+            p.dx = Math.max(minDx, Math.min(maxDx, p.dx));
+            p.dy = Math.max(minDy, Math.min(maxDy, p.dy));
+          }
+
+          if (!moved) break;
+        }
+
+        // Apply transforms and count remaining overlaps
+        let remaining = 0;
+        for (let i = 0; i < pills.length; i++) {
+          const p = pills[i];
+          if (Math.abs(p.dx) > 0.1 || Math.abs(p.dy) > 0.1) {
+            p.g.setAttribute('transform', `translate(${p.dx.toFixed(1)}, ${p.dy.toFixed(1)})`);
+          }
+          const pb = boxOf(p, 0);
+          for (const nb of nodeBoxes) {
+            if (rectsOverlap(pb, { x: nb.x + 6, y: nb.y + 6, w: nb.w - 12, h: nb.h - 12 })) remaining++;
+          }
+          for (let j = i + 1; j < pills.length; j++) {
+            if (rectsOverlap(pb, boxOf(pills[j], 0))) remaining++;
+          }
+        }
+        return remaining;
+      }
+
+      /* =========================================================================
+       * 6. SVG DIAGRAM RENDERER
+       * ========================================================================= */
+      function renderActiveDiagram() {
+        const diagram = DIAGRAMS[state.activeTab];
+        const stage = document.getElementById('svgStage');
+        stage.innerHTML = '';
+
+        // Update header text
+        document.getElementById('diagramTitle').textContent = diagram.title;
+        document.getElementById('diagramMeta').textContent = diagram.meta;
+        document.getElementById('diagramStats').textContent =
+          `${diagram.nodes.length} nodes · ${diagram.edges.length} edges · viewBox ${diagram.viewBox[2]}×${diagram.viewBox[3]}`;
+
+        // Toggle Gantt visibility on Tab 4
+        const ganttSection = document.getElementById('ganttSection');
+        if (diagram.hasGantt) {
+          ganttSection.classList.remove('hidden');
+        } else {
+          ganttSection.classList.add('hidden');
+        }
+
+        const [vbX, vbY, vbW, vbH] = diagram.viewBox;
+        const svg = svgEl('svg', {
+          id: 'activeDiagramSvg',
+          xmlns: SVG_NS,
+          viewBox: `${vbX} ${vbY} ${vbW} ${vbH}`,
+          width: vbW,
+          height: vbH,
+          style: `max-width: 100%; height: auto; display: block; font-family: 'Inter', system-ui, -apple-system, sans-serif;`
+        }, stage);
+
+        // Defs: Dot grid pattern, soft node shadow, crisp solid arrowheads
+        const defs = svgEl('defs', {}, svg);
+
+        const pattern = svgEl('pattern', {
+          id: 'dot-grid', width: 20, height: 20, patternUnits: 'userSpaceOnUse'
+        }, defs);
+        svgEl('circle', { cx: 2, cy: 2, r: 1.15, fill: '#E2E8F0' }, pattern);
+
+        // Soft drop shadow for nodes
+        const filter = svgEl('filter', {
+          id: 'node-shadow', x: '-8%', y: '-10%', width: '116%', height: '128%'
+        }, defs);
+        svgEl('feDropShadow', {
+          dx: 0, dy: 2, stdDeviation: 3, 'flood-color': '#0F172A', 'flood-opacity': '0.07'
+        }, filter);
+
+        // Arrowhead markers
+        const markerDefs = [
+          { id: 'arrow-normal', color: '#475569' },
+          { id: 'arrow-fault',  color: '#E11D48' },
+          { id: 'arrow-active', color: '#0284C7' }
+        ];
+        markerDefs.forEach(m => {
+          const marker = svgEl('marker', {
+            id: m.id,
+            viewBox: '0 0 10 10',
+            refX: 8.6,
+            refY: 5,
+            markerWidth: 7.5,
+            markerHeight: 7.5,
+            orient: 'auto-start-reverse',
+            markerUnits: 'userSpaceOnUse'
+          }, defs);
+          svgEl('path', { d: 'M 0.5 1.2 L 9.4 5 L 0.5 8.8 L 2.3 5 Z', fill: m.color }, marker);
+        });
+
+        // Pure white canvas background + subtle dot grid
+        svgEl('rect', { x: vbX, y: vbY, width: vbW, height: vbH, fill: '#FFFFFF' }, svg);
+        svgEl('rect', { x: vbX, y: vbY, width: vbW, height: vbH, fill: 'url(#dot-grid)' }, svg);
+
+        // Layer 1: Zones / Swimlanes / Superstate containers
+        const zoneLayer = svgEl('g', { id: 'layer-zones' }, svg);
+        (diagram.zones || []).forEach(z => {
+          svgEl('rect', {
+            x: z.x, y: z.y, width: z.w, height: z.h, rx: 14,
+            fill: z.fill, stroke: z.stroke, 'stroke-width': 1.5, 'stroke-dasharray': '7,5'
+          }, zoneLayer);
+
+          if (z.bannerH) {
+            svgEl('path', {
+              d: `M ${z.x + 14} ${z.y} H ${z.x + z.w - 14} Q ${z.x + z.w} ${z.y} ${z.x + z.w} ${z.y + 14} V ${z.y + z.bannerH} H ${z.x} V ${z.y + 14} Q ${z.x} ${z.y} ${z.x + 14} ${z.y} Z`,
+              fill: z.bannerFill
+            }, zoneLayer);
+            svgEl('line', {
+              x1: z.x, y1: z.y + z.bannerH, x2: z.x + z.w, y2: z.y + z.bannerH,
+              stroke: z.stroke, 'stroke-width': 1
+            }, zoneLayer);
+          }
+
+          const t = svgEl('text', {
+            x: z.titleX, y: z.titleY,
+            'text-anchor': z.titleAlign || 'start',
+            fill: z.titleColor || '#334155',
+            'font-size': '11.5',
+            'font-weight': '700',
+            'letter-spacing': '0.05em'
+          }, zoneLayer);
+          t.textContent = z.title;
+        });
+
+        // Layer 2: Edges (paths)
+        const edgeLayer = svgEl('g', { id: 'layer-edges' }, svg);
+
+        // Initial dot (if defined)
+        if (diagram.initialDot) {
+          const d0 = diagram.initialDot;
+          svgEl('circle', { cx: d0.cx, cy: d0.cy, r: 7, fill: '#0F172A' }, edgeLayer);
+          const initPath = buildOrthoPath([[d0.cx + 7, d0.cy], d0.to], 8, 2);
+          svgEl('path', {
+            d: initPath, fill: 'none', stroke: '#0F172A', 'stroke-width': 1.8,
+            'marker-end': 'url(#arrow-normal)'
+          }, edgeLayer);
+        }
+
+        diagram.edges.forEach(edge => {
+          const st = edge.kind === 'fault' ? ARROW_STYLE.fault : ARROW_STYLE.normal;
+          const dStr = edge.type === 'loop'
+            ? buildLoopPath(edge.loop, 2)
+            : buildOrthoPath(edge.pts, 12, 2);
+
+          const g = svgEl('g', {
+            class: 'svg-edge',
+            'data-edge-id': edge.id,
+            'data-from': edge.from,
+            'data-to': edge.to,
+            'data-kind': edge.kind
+          }, edgeLayer);
+
+          svgEl('path', {
+            class: 'edge-path',
+            d: dStr,
+            fill: 'none',
+            stroke: st.stroke,
+            'stroke-width': st.width,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+            'stroke-dasharray': st.dash || null,
+            'marker-end': `url(#${st.marker})`
+          }, g);
+        });
+
+        // Layer 3: Nodes
+        const nodeLayer = svgEl('g', { id: 'layer-nodes' }, svg);
+        diagram.nodes.forEach(node => {
+          const pal = PALETTE[node.type] || PALETTE.init;
+          const g = svgEl('g', {
+            class: 'svg-node',
+            'data-node-id': node.id,
+            role: 'button',
+            tabindex: '0',
+            'aria-label': `${node.title}: ${node.sub}`
+          }, nodeLayer);
+
+          // Selection highlight outer ring (hidden by default)
+          svgEl('rect', {
+            class: 'node-ring',
+            x: node.x - 5, y: node.y - 5, width: node.w + 10, height: node.h + 10, rx: 15,
+            fill: 'none', stroke: '#0284C7', 'stroke-width': 3, opacity: 0
+          }, g);
+
+          // Main node body
+          svgEl('rect', {
+            class: 'node-body',
+            x: node.x, y: node.y, width: node.w, height: node.h, rx: 11,
+            fill: pal.fill, stroke: pal.stroke, 'stroke-width': 2,
+            filter: 'url(#node-shadow)'
+          }, g);
+
+          // Subtle top accent bar inside node
+          svgEl('rect', {
+            x: node.x + 12, y: node.y + 7, width: 28, height: 3.5, rx: 1.75,
+            fill: pal.stroke, opacity: 0.55
+          }, g);
+
+          // Title text
+          const cx = node.x + node.w / 2;
+          const titleEl = svgEl('text', {
+            x: cx, y: node.y + node.h * 0.44,
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central',
+            fill: pal.title,
+            'font-size': node.w < 165 ? '11.5' : '13',
+            'font-weight': '700'
+          }, g);
+          titleEl.textContent = node.title;
+
+          // Subtitle text
+          const subEl = svgEl('text', {
+            x: cx, y: node.y + node.h * 0.74,
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central',
+            fill: pal.sub,
+            'font-size': node.w < 165 ? '10' : '11',
+            'font-weight': '500'
+          }, g);
+          subEl.textContent = node.sub;
+
+          g.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            stopFlow();
+            selectNode(node.id);
+          });
+          g.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              stopFlow();
+              selectNode(node.id);
+            }
+          });
+        });
+
+        // Layer 4: Edge Label Pills (drawn on top, sized automatically via getBBox())
+        const labelLayer = svgEl('g', {
+          id: 'layer-labels',
+          style: state.showLabels ? '' : 'display:none;'
+        }, svg);
+
+        // Initial dot label if present
+        if (diagram.initialDot && diagram.initialDot.label) {
+          const d0 = diagram.initialDot;
+          createLabelPill(labelLayer, null, d0.label, d0.labelPos[0], d0.labelPos[1], '#0F172A', '#CBD5E1');
+        }
+
+        diagram.edges.forEach(edge => {
+          if (!edge.label) return;
+          const st = edge.kind === 'fault' ? ARROW_STYLE.fault : ARROW_STYLE.normal;
+          const borderColor = edge.kind === 'fault' ? '#FDA4AF' : '#CBD5E1';
+          const pillG = createLabelPill(
+            labelLayer, edge.id, edge.label, edge.labelPos[0], edge.labelPos[1], st.textColor, borderColor
+          );
+          pillG.setAttribute('data-from', edge.from);
+          pillG.setAttribute('data-to', edge.to);
+          pillG.setAttribute('data-kind', edge.kind);
+          pillG.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            stopFlow();
+            selectEdge(edge.id);
+          });
+        });
+
+        // Clicking blank canvas clears edge filter (keeps inspector open on first node)
+        svg.addEventListener('click', () => {
+          if (!state.flowTimer) {
+            state.selectedEdgeId = null;
+            updateHighlights();
+          }
+        });
+
+        // Run automatic collision-avoidance check
+        const remainingOverlaps = runLabelCollisionAvoidance(svg, diagram);
+        const badge = document.getElementById('collisionBadge');
+        badge.textContent = remainingOverlaps === 0
+          ? '✓ 0 overlaps verified'
+          : `✓ Auto-adjusted (${remainingOverlaps})`;
+
+        // Apply current zoom
+        applyZoom();
+
+        // Select default node (first node) for Inspector
+        if (!state.selectedNodeId || !diagram.nodes.some(n => n.id === state.selectedNodeId)) {
+          state.selectedNodeId = diagram.nodes[0].id;
+        }
+        state.selectedEdgeId = null;
+        renderInspector(state.selectedNodeId);
+        updateHighlights();
+      }
+
+      /**
+       * Creates a crisp white rounded pill (<rect> + <text>) automatically sized via getBBox()
+       * with horizontal padding 8px and vertical padding 4px.
+       */
+      function createLabelPill(parent, edgeId, textStr, cx, cy, textColor, strokeColor) {
+        const g = svgEl('g', {
+          class: edgeId ? 'svg-edge-label' : 'svg-init-label',
+          'data-edge-id': edgeId || ''
+        }, parent);
+
+        const rect = svgEl('rect', {
+          x: cx - 20, y: cy - 10, width: 40, height: 20, rx: 6,
+          fill: '#FFFFFF', stroke: strokeColor || '#CBD5E1', 'stroke-width': 1
+        }, g);
+
+        const txt = svgEl('text', {
+          x: cx, y: cy,
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central',
+          fill: textColor,
+          'font-size': '11.5',
+          'font-weight': '600'
+        }, g);
+        txt.textContent = textStr;
+
+        // Measure actual text bounds in live DOM
+        try {
+          const bb = txt.getBBox();
+          const padX = 8;
+          const padY = 4;
+          rect.setAttribute('x', (bb.x - padX).toFixed(1));
+          rect.setAttribute('y', (bb.y - padY).toFixed(1));
+          rect.setAttribute('width', (bb.width + padX * 2).toFixed(1));
+          rect.setAttribute('height', (bb.height + padY * 2).toFixed(1));
+        } catch (err) {
+          // Fallback estimation if getBBox unavailable
+          const estW = Math.max(32, textStr.length * 6.8);
+          rect.setAttribute('x', (cx - estW / 2 - 8).toFixed(1));
+          rect.setAttribute('y', (cy - 11).toFixed(1));
+          rect.setAttribute('width', (estW + 16).toFixed(1));
+          rect.setAttribute('height', '22');
+        }
+        return g;
+      }
+
+      /* =========================================================================
+       * 7. SELECTION, HIGHLIGHTING & INSPECTOR PANEL
+       * ========================================================================= */
+      function selectNode(nodeId) {
+        state.selectedNodeId = nodeId;
+        state.selectedEdgeId = null;
+        renderInspector(nodeId);
+        updateHighlights();
+      }
+
+      function selectEdge(edgeId) {
+        const diagram = DIAGRAMS[state.activeTab];
+        const edge = diagram.edges.find(e => e.id === edgeId);
+        if (!edge) return;
+        state.selectedEdgeId = edgeId;
+        state.selectedNodeId = edge.to;
+        renderInspector(edge.to, edgeId);
+        updateHighlights();
+      }
+
+      function updateHighlights(flowHighlight = null) {
+        const svg = document.getElementById('activeDiagramSvg');
+        if (!svg) return;
+
+        const nodes = svg.querySelectorAll('.svg-node');
+        const edges = svg.querySelectorAll('.svg-edge');
+        const labels = svg.querySelectorAll('.svg-edge-label');
+
+        const activeNodeId = flowHighlight ? flowHighlight.nodeId : state.selectedNodeId;
+        const activeEdgeIds = new Set();
+
+        if (flowHighlight) {
+          if (flowHighlight.edgeId) activeEdgeIds.add(flowHighlight.edgeId);
+        } else if (state.selectedEdgeId) {
+          activeEdgeIds.add(state.selectedEdgeId);
+        } else if (activeNodeId) {
+          const diagram = DIAGRAMS[state.activeTab];
+          diagram.edges.forEach(e => {
+            if (e.from === activeNodeId || e.to === activeNodeId) {
+              activeEdgeIds.add(e.id);
+            }
+          });
+        }
+
+        const isFiltering = Boolean(flowHighlight || state.selectedEdgeId);
+
+        nodes.forEach(nEl => {
+          const id = nEl.getAttribute('data-node-id');
+          const isSel = id === activeNodeId;
+          nEl.classList.toggle('is-selected', isSel);
+          nEl.classList.toggle('is-dimmed', isFiltering && !isSel && !(flowHighlight && flowHighlight.prevNodeId === id));
+        });
+
+        edges.forEach(eEl => {
+          const eid = eEl.getAttribute('data-edge-id');
+          const kind = eEl.getAttribute('data-kind');
+          const path = eEl.querySelector('.edge-path');
+          const isAct = activeEdgeIds.has(eid);
+
+          eEl.classList.toggle('is-dimmed', isFiltering && !isAct);
+
+          if (isAct && (flowHighlight || state.selectedEdgeId)) {
+            path.setAttribute('stroke', ARROW_STYLE.active.stroke);
+            path.setAttribute('stroke-width', ARROW_STYLE.active.width);
+            path.setAttribute('marker-end', `url(#${ARROW_STYLE.active.marker})`);
+          } else if (isAct) {
+            // Connected edge of selected node: subtle highlight
+            path.setAttribute('stroke', kind === 'fault' ? '#E11D48' : '#0284C7');
+            path.setAttribute('stroke-width', '2.5');
+            path.setAttribute('marker-end', kind === 'fault' ? 'url(#arrow-fault)' : 'url(#arrow-active)');
+          } else {
+            const def = kind === 'fault' ? ARROW_STYLE.fault : ARROW_STYLE.normal;
+            path.setAttribute('stroke', def.stroke);
+            path.setAttribute('stroke-width', def.width);
+            path.setAttribute('marker-end', `url(#${def.marker})`);
+          }
+        });
+
+        labels.forEach(lEl => {
+          const eid = lEl.getAttribute('data-edge-id');
+          const kind = lEl.getAttribute('data-kind');
+          const rect = lEl.querySelector('rect');
+          const txt = lEl.querySelector('text');
+          const isAct = activeEdgeIds.has(eid);
+
+          lEl.classList.toggle('is-dimmed', isFiltering && !isAct);
+
+          if (isAct) {
+            rect.setAttribute('stroke', kind === 'fault' ? '#E11D48' : '#0284C7');
+            rect.setAttribute('stroke-width', '1.6');
+            rect.setAttribute('fill', kind === 'fault' ? '#FFF1F2' : '#F0F9FF');
+            txt.setAttribute('fill', kind === 'fault' ? '#BE123C' : '#0369A1');
+          } else {
+            rect.setAttribute('stroke', kind === 'fault' ? '#FDA4AF' : '#CBD5E1');
+            rect.setAttribute('stroke-width', '1');
+            rect.setAttribute('fill', '#FFFFFF');
+            txt.setAttribute('fill', kind === 'fault' ? '#BE123C' : '#1E293B');
+          }
+        });
+      }
+
+      function renderInspector(nodeId, focusedEdgeId = null) {
+        const diagram = DIAGRAMS[state.activeTab];
+        const node = diagram.nodes.find(n => n.id === nodeId) || diagram.nodes[0];
+        if (!node) return;
+
+        const pal = PALETTE[node.type] || PALETTE.init;
+        const badge = document.getElementById('inspectorTypeBadge');
+        badge.textContent = pal.label;
+        badge.style.backgroundColor = pal.fill;
+        badge.style.borderColor = pal.stroke;
+        badge.style.color = pal.title;
+
+        const outEdges = diagram.edges.filter(e => e.from === node.id);
+        const inEdges = diagram.edges.filter(e => e.to === node.id);
+
+        const nodeMap = Object.fromEntries(diagram.nodes.map(n => [n.id, n]));
+
+        const renderEdgeList = (list, dir) => {
+          if (!list.length) {
+            return `<div class="text-xs text-[#94A3B8] italic">Không có chuyển tiếp</div>`;
+          }
+          return list.map(e => {
+            const peer = dir === 'OUT' ? nodeMap[e.to] : nodeMap[e.from];
+            const isFault = e.kind === 'fault';
+            const isFocused = e.id === focusedEdgeId;
+            const ringCls = isFocused ? 'ring-2 ring-sky-500 border-sky-400 bg-sky-50' : 'border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100';
+            const dirBadge = dir === 'OUT'
+              ? (isFault ? 'bg-rose-100 text-rose-800' : 'bg-sky-100 text-sky-800')
+              : (isFault ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800');
+            return `
+              <button type="button" data-jump-edge="${e.id}" data-jump-node="${peer ? peer.id : node.id}"
+                class="w-full text-left p-2 rounded-xl border ${ringCls} transition flex flex-col gap-1 cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${dirBadge}">${dir}${e.from === e.to ? ' · SELF' : ''}</span>
+                  <span class="text-[11px] font-semibold ${isFault ? 'text-rose-700' : 'text-[#0F172A]'} truncate">${escapeHtml(e.label || 'transition')}</span>
+                </div>
+                <div class="text-[11px] text-[#64748B] truncate">
+                  ${dir === 'OUT' ? '→ ' : '← '}${peer ? escapeHtml(peer.title) : ''}
+                </div>
+              </button>
+            `;
+          }).join('');
+        };
+
+        const body = document.getElementById('inspectorBody');
+        body.innerHTML = `
+          <div>
+            <h4 class="text-base font-extrabold text-[#0F172A] leading-snug">${escapeHtml(node.title)}</h4>
+            <p class="text-xs font-medium text-[#64748B] mt-0.5">${escapeHtml(node.sub)}</p>
+          </div>
+
+          <div class="text-xs sm:text-[13px] text-[#334155] leading-relaxed bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3">
+            ${escapeHtml(node.desc)}
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Entry / Activity (C)</span>
+              <button type="button" id="btnCopyCode" class="text-[11px] font-semibold text-sky-700 hover:text-sky-900 cursor-pointer">
+                Copy C
+              </button>
+            </div>
+            <pre class="bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl p-3 text-[11.5px] font-mono text-[#0F172A] overflow-x-auto leading-relaxed"><code>${escapeHtml(node.code)}</code></pre>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Chuyển tiếp liên quan (OUT / IN)</div>
+            <div class="space-y-1.5">
+              ${renderEdgeList(outEdges, 'OUT')}
+              ${renderEdgeList(inEdges, 'IN')}
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-1.5">Tags</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${(node.tags || []).map(t => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-[#334155] border border-[#E2E8F0]">${escapeHtml(t)}</span>`).join('')}
+            </div>
+          </div>
+        `;
+
+        // Bind Copy C button (using execCommand fallback for iframe reliability)
+        const btnCopy = document.getElementById('btnCopyCode');
+        if (btnCopy) {
+          btnCopy.addEventListener('click', () => {
+            copyTextSafe(node.code);
+            showToast('Đã sao chép đoạn mã C vào clipboard.');
+          });
+        }
+
+        // Bind transition pill clicks
+        body.querySelectorAll('[data-jump-edge]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            stopFlow();
+            const eid = btn.getAttribute('data-jump-edge');
+            selectEdge(eid);
+          });
+        });
+      }
+
+      /* =========================================================================
+       * 8. PLAY FLOW ANIMATION
+       * ========================================================================= */
+      function toggleFlow() {
+        if (state.flowTimer) {
+          stopFlow();
+        } else {
+          startFlow();
+        }
+      }
+
+      function startFlow() {
+        const diagram = DIAGRAMS[state.activeTab];
+        if (!diagram.flow || !diagram.flow.length) return;
+
+        state.flowIdx = 0;
+        document.getElementById('playIcon').textContent = 'Ⅱ';
+        document.getElementById('playLabel').textContent = 'Pause';
+        document.getElementById('flowBanner').classList.remove('hidden');
+
+        stepFlow();
+        state.flowTimer = setInterval(() => {
+          state.flowIdx = (state.flowIdx + 1) % diagram.flow.length;
+          stepFlow();
+        }, 1450);
+      }
+
+      function stepFlow() {
+        const diagram = DIAGRAMS[state.activeTab];
+        const seq = diagram.flow;
+        const currId = seq[state.flowIdx];
+        const prevId = state.flowIdx > 0 ? seq[state.flowIdx - 1] : null;
+        let matchingEdge = null;
+        if (prevId) {
+          matchingEdge = diagram.edges.find(e => e.from === prevId && e.to === currId) || null;
+        }
+
+        const currNode = diagram.nodes.find(n => n.id === currId);
+        document.getElementById('flowStepText').textContent =
+          `Bước ${state.flowIdx + 1}/${seq.length}: ${currNode ? currNode.title : currId}` +
+          (matchingEdge && matchingEdge.label ? ` (via ${matchingEdge.label})` : '');
+
+        const pillsHtml = seq.map((nid, idx) => {
+          const active = idx === state.flowIdx;
+          const nd = diagram.nodes.find(n => n.id === nid);
+          return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${active ? 'bg-sky-600 text-white' : 'bg-white text-sky-800 border border-sky-200'}">${idx + 1}. ${escapeHtml(nd ? nd.title.split(' ')[0] : nid)}</span>`;
+        }).join('');
+        document.getElementById('flowPills').innerHTML = pillsHtml;
+
+        renderInspector(currId, matchingEdge ? matchingEdge.id : null);
+        updateHighlights({
+          nodeId: currId,
+          prevNodeId: prevId,
+          edgeId: matchingEdge ? matchingEdge.id : null
+        });
+      }
+
+      function stopFlow() {
+        if (state.flowTimer) {
+          clearInterval(state.flowTimer);
+          state.flowTimer = null;
+        }
+        state.flowIdx = -1;
+        document.getElementById('playIcon').textContent = '▶';
+        document.getElementById('playLabel').textContent = 'Play flow';
+        document.getElementById('flowBanner').classList.add('hidden');
+        updateHighlights();
+      }
+
+      /* =========================================================================
+       * 9. ZOOM, LABELS & STANDALONE SVG / 2x PNG EXPORTERS
+       * ========================================================================= */
+      function applyZoom() {
+        const svg = document.getElementById('activeDiagramSvg');
+        const diagram = DIAGRAMS[state.activeTab];
+        if (!svg || !diagram) return;
+        const vbW = diagram.viewBox[2];
+        const vbH = diagram.viewBox[3];
+        if (state.zoom === 1) {
+          svg.style.width = '';
+          svg.style.maxWidth = '100%';
+          svg.style.height = 'auto';
+        } else {
+          svg.style.maxWidth = 'none';
+          svg.style.width = `${Math.round(vbW * state.zoom)}px`;
+          svg.style.height = `${Math.round(vbH * state.zoom)}px`;
+        }
+        document.getElementById('btnZoomReset').textContent = `${Math.round(state.zoom * 100)}%`;
+      }
+
+      /**
+       * Serializes the active SVG into a completely self-contained, clean light-mode
+       * XML string with explicit fonts, colors, crisp white background, and no transient dimming.
+       */
+      function buildStandaloneSvgString() {
+        const origSvg = document.getElementById('activeDiagramSvg');
+        const diagram = DIAGRAMS[state.activeTab];
+        if (!origSvg || !diagram) return null;
+
+        const clone = origSvg.cloneNode(true);
+        const [vbX, vbY, vbW, vbH] = diagram.viewBox;
+
+        clone.setAttribute('xmlns', SVG_NS);
+        clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+        clone.setAttribute('viewBox', `${vbX} ${vbY} ${vbW} ${vbH}`);
+        clone.setAttribute('width', String(vbW));
+        clone.setAttribute('height', String(vbH));
+        clone.removeAttribute('style');
+
+        // Clean transient UI states so exported diagram is publication-pure
+        clone.querySelectorAll('.is-dimmed').forEach(el => el.classList.remove('is-dimmed'));
+        clone.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
+        clone.querySelectorAll('.node-ring').forEach(el => el.setAttribute('opacity', '0'));
+
+        // Reset edge strokes/markers to canonical palette for clean report export
+        clone.querySelectorAll('.svg-edge').forEach(eEl => {
+          const kind = eEl.getAttribute('data-kind');
+          const def = kind === 'fault' ? ARROW_STYLE.fault : ARROW_STYLE.normal;
+          const p = eEl.querySelector('.edge-path');
+          if (p) {
+            p.setAttribute('stroke', def.stroke);
+            p.setAttribute('stroke-width', String(def.width));
+            p.setAttribute('marker-end', `url(#${def.marker})`);
+          }
+        });
+        clone.querySelectorAll('.svg-edge-label').forEach(lEl => {
+          const kind = lEl.getAttribute('data-kind');
+          const rect = lEl.querySelector('rect');
+          const txt = lEl.querySelector('text');
+          if (rect) {
+            rect.setAttribute('fill', '#FFFFFF');
+            rect.setAttribute('stroke', kind === 'fault' ? '#FDA4AF' : '#CBD5E1');
+            rect.setAttribute('stroke-width', '1');
+          }
+          if (txt) {
+            txt.setAttribute('fill', kind === 'fault' ? '#BE123C' : '#1E293B');
+          }
+        });
+
+        // Embed explicit typography CSS inside standalone SVG
+        const styleEl = svgEl('style', {});
+        styleEl.textContent = `
+          text { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        `;
+        clone.insertBefore(styleEl, clone.firstChild);
+
+        const serializer = new XMLSerializer();
+        return '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
+      }
+
+      function exportSvg() {
+        try {
+          const svgStr = buildStandaloneSvgString();
+          if (!svgStr) return;
+          const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          triggerDownload(url, `EE4053_${state.activeTab}_light.svg`);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast(`Đã xuất file EE4053_${state.activeTab}_light.svg`);
+        } catch (err) {
+          showToast('Lỗi khi xuất SVG: ' + err.message);
+        }
+      }
+
+      function exportPng2x() {
+        try {
+          const svgStr = buildStandaloneSvgString();
+          const diagram = DIAGRAMS[state.activeTab];
+          if (!svgStr || !diagram) return;
+
+          const vbW = diagram.viewBox[2];
+          const vbH = diagram.viewBox[3];
+          const scale = 2;
+
+          const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = vbW * scale;
+              canvas.height = vbH * scale;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+              canvas.toBlob((pngBlob) => {
+                URL.revokeObjectURL(url);
+                if (!pngBlob) {
+                  showToast('Không thể tạo ảnh PNG.');
+                  return;
+                }
+                const pngUrl = URL.createObjectURL(pngBlob);
+                triggerDownload(pngUrl, `EE4053_${state.activeTab}_2x.png`);
+                setTimeout(() => URL.revokeObjectURL(pngUrl), 1500);
+                showToast(`Đã xuất PNG 2x (${canvas.width}×${canvas.height} px)`);
+              }, 'image/png');
+            } catch (canvasErr) {
+              URL.revokeObjectURL(url);
+              showToast('Lỗi rasterize PNG: ' + canvasErr.message);
+            }
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            showToast('Không thể nạp SVG để xuất PNG.');
+          };
+          img.src = url;
+        } catch (err) {
+          showToast('Lỗi khi xuất PNG: ' + err.message);
+        }
+      }
+
+      function triggerDownload(url, filename) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      /* =========================================================================
+       * 10. INTERACTIVE FREERTOS 30 MS GANTT TIMELINE (TAB 4)
+       * ========================================================================= */
+      const GANTT_TRACKS = [
+        { key: 'motor', label: 'Motor_Task (P3)', sub: '100 Hz · 10 ms' },
+        { key: 'uart',  label: 'UART_Task (P2)',  sub: 'IDLE IRQ Notify' },
+        { key: 'lcd',   label: 'LCD_Task (P1)',   sub: '150 ms · I2C1' },
+        { key: 'idle',  label: 'Idle (P0)',       sub: 'IWDG Refresh' },
+        { key: 'isr',   label: 'ISR (IRQ)',       sub: 'USART3 / SysTick' }
+      ];
+
+      // Cell state colors (Crisp Light-Mode Palette)
+      const CELL_STYLE = {
+        RUN:  { bg: '#22C55E', text: '#FFFFFF', label: 'Running' },
+        RDY:  { bg: '#F59E0B', text: '#FFFFFF', label: 'Ready / Preempted' },
+        BLK:  { bg: '#CBD5E1', text: '#475569', label: 'Blocked' },
+        IDL:  { bg: '#E2E8F0', text: '#475569', label: 'Idle Running' },
+        ISR:  { bg: '#EF4444', text: '#FFFFFF', label: 'ISR Active' },
+        NONE: { bg: '#F1F5F9', text: '#94A3B8', label: 'No IRQ' }
+      };
+
+      function buildGanttScenario(scenarioId) {
+        const T = 30;
+        const rows = {
+          motor: Array(T).fill('BLK'),
+          uart:  Array(T).fill('BLK'),
+          lcd:   Array(T).fill('BLK'),
+          idle:  Array(T).fill('BLK'),
+          isr:   Array(T).fill('NONE')
+        };
+        const notes = Array(T).fill('');
+
+        if (scenarioId === 'normal') {
+          for (let t = 0; t < T; t++) {
+            if (t % 10 === 0 || t % 10 === 1) {
+              rows.motor[t] = 'RUN';
+              notes[t] = `Motor_Task (P3) chạy chu kỳ 10 ms (100 Hz): đọc xCmdQueue, encoder TIM1/TIM4, cập nhật PID kép và TIM2 PWM.`;
+            } else if (t >= 2 && t <= 4) {
+              rows.lcd[t] = 'RUN';
+              notes[t] = `LCD_Task (P1) nhận xI2CMutex và cập nhật thông số vận tốc/chế độ lên màn hình LCD1602 qua I2C1.`;
+            } else {
+              rows.idle[t] = 'IDL';
+              notes[t] = `CPU rảnh — IdleHook (P0) chạy, kiểm tra (flag_uart_alive && flag_motor_alive) và nạp lại IWDG (6 s).`;
+            }
+          }
+          notes[0] = `t = 0 ms: SysTick giải phóng Motor_Task (P3) theo vTaskDelayUntil(10 ms). Motor_Task chiếm CPU ngay lập tức.`;
+          notes[10] = `t = 10 ms: Chu kỳ 100 Hz thứ hai bắt đầu. Motor_Task (P3) thực thi đúng hạn không bị trôi pha.`;
+          notes[20] = `t = 20 ms: Chu kỳ 100 Hz thứ ba bắt đầu. Sau khi hoàn tất, Motor_Task tự block đến mốc 30 ms.`;
+        } else if (scenarioId === 'uart_4ms') {
+          for (let t = 0; t < T; t++) {
+            if (t % 10 === 0 || t % 10 === 1) {
+              rows.motor[t] = 'RUN';
+              notes[t] = `Motor_Task (P3) chạy chu kỳ 10 ms (100 Hz) với ưu tiên cao nhất.`;
+            } else if (t === 2 || t === 3) {
+              rows.lcd[t] = 'RUN';
+              notes[t] = `LCD_Task (P1) đang thực thi cập nhật hiển thị I2C1.`;
+            } else if (t === 4) {
+              rows.isr[t] = 'ISR';
+              rows.lcd[t] = 'RDY';
+              rows.uart[t] = 'RDY';
+              notes[t] = `t = 4 ms: Ngắt USART3 IDLE IRQ xuất hiện! ISR gọi vTaskNotifyGiveFromISR() đánh thức UART_Task (P2) từ trạng thái Blocked sang Ready.`;
+            } else if (t === 5 || t === 6) {
+              rows.uart[t] = 'RUN';
+              rows.lcd[t] = 'RDY';
+              notes[t] = `t = ${t} ms: UART_Task (P2) chiếm quyền (preempt) LCD_Task (P1) vì P2 > P1. Giải mã khung 0x02..0x03 và đẩy lệnh vào xCmdQueue.`;
+            } else if (t === 7) {
+              rows.lcd[t] = 'RUN';
+              notes[t] = `t = 7 ms: UART_Task hoàn tất và tự block chờ khung tiếp theo. LCD_Task (P1) tiếp tục phần việc còn dở và trả xI2CMutex.`;
+            } else {
+              rows.idle[t] = 'IDL';
+              notes[t] = `CPU rảnh — IdleHook (P0) giám sát cờ alive và refresh Watchdog IWDG.`;
+            }
+          }
+        } else {
+          // overlap: UART activity overlaps Motor release at 10 ms
+          for (let t = 0; t < T; t++) {
+            if (t === 0 || t === 1 || t === 20 || t === 21) {
+              rows.motor[t] = 'RUN';
+              notes[t] = `Motor_Task (P3) chạy vòng điều khiển PID 100 Hz và cập nhật TIM2 PWM.`;
+            } else if (t >= 2 && t <= 4) {
+              rows.lcd[t] = 'RUN';
+              notes[t] = `LCD_Task (P1) cập nhật LCD1602 qua I2C1.`;
+            } else if (t === 8) {
+              rows.isr[t] = 'ISR';
+              rows.uart[t] = 'RDY';
+              notes[t] = `t = 8 ms: Khung lệnh mới đến cuối bản tin — USART3 IDLE ISR gọi vTaskNotifyGiveFromISR() đánh thức UART_Task (P2).`;
+            } else if (t === 9) {
+              rows.uart[t] = 'RUN';
+              notes[t] = `t = 9 ms: UART_Task (P2) bắt đầu giải mã khung lệnh vừa nhận từ ring buffer.`;
+            } else if (t === 10 || t === 11) {
+              rows.motor[t] = 'RUN';
+              rows.uart[t] = 'RDY';
+              notes[t] = `t = ${t} ms: PREEMPTION! Đúng mốc 10 ms, Motor_Task (P3) được SysTick giải phóng và lập tức chiếm quyền UART_Task (P2 chuyển sang Ready/Preempted màu cam) để bảo toàn tính thời gian thực 100 Hz.`;
+            } else if (t === 12) {
+              rows.uart[t] = 'RUN';
+              notes[t] = `t = 12 ms: Motor_Task (P3) hoàn tất chu kỳ và tự block. UART_Task (P2) khôi phục ngữ cảnh, gửi lệnh xong vào xCmdQueue và đặt flag_uart_alive = 1.`;
+            } else {
+              rows.idle[t] = 'IDL';
+              notes[t] = `CPU rảnh — IdleHook (P0) chạy và nạp lại IWDG nếu cả UART và Motor đều hoạt động bình thường.`;
+            }
+          }
+        }
+
+        return { rows, notes };
+      }
+
+      const ganttState = {
+        scenario: 'uart_4ms',
+        t: 0,
+        timer: null,
+        speed: 1,
+        data: null
+      };
+
+      function initGantt() {
+        const scenarioSel = document.getElementById('ganttScenario');
+        scenarioSel.value = ganttState.scenario;
+        ganttState.data = buildGanttScenario(ganttState.scenario);
+        renderGanttGrid();
+        updateGanttCursor();
+
+        scenarioSel.addEventListener('change', () => {
+          stopGantt();
+          ganttState.scenario = scenarioSel.value;
+          ganttState.t = 0;
+          ganttState.data = buildGanttScenario(ganttState.scenario);
+          renderGanttGrid();
+          updateGanttCursor();
+        });
+
+        document.getElementById('ganttPlay').addEventListener('click', () => {
+          if (ganttState.timer) stopGantt();
+          else startGantt();
+        });
+
+        document.getElementById('ganttStep').addEventListener('click', () => {
+          stopGantt();
+          ganttState.t = (ganttState.t + 1) % 30;
+          updateGanttCursor();
+        });
+
+        document.getElementById('ganttReset').addEventListener('click', () => {
+          stopGantt();
+          ganttState.t = 0;
+          updateGanttCursor();
+        });
+
+        document.getElementById('ganttScrubber').addEventListener('input', (ev) => {
+          stopGantt();
+          ganttState.t = parseInt(ev.target.value, 10) || 0;
+          updateGanttCursor();
+        });
+
+        document.querySelectorAll('.gantt-speed').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ganttState.speed = parseInt(btn.getAttribute('data-speed'), 10) || 1;
+            document.querySelectorAll('.gantt-speed').forEach(b => {
+              const active = parseInt(b.getAttribute('data-speed'), 10) === ganttState.speed;
+              b.classList.toggle('bg-sky-50', active);
+              b.classList.toggle('text-sky-700', active);
+              b.classList.toggle('text-[#334155]', !active);
+            });
+            if (ganttState.timer) {
+              stopGantt();
+              startGantt();
+            }
+          });
+        });
+      }
+
+      function renderGanttGrid() {
+        const container = document.getElementById('ganttGrid');
+        const headerCols = Array.from({ length: 30 }, (_, i) =>
+          `<div class="text-center text-[10px] font-mono ${i % 5 === 0 ? 'font-bold text-[#0F172A]' : 'text-[#94A3B8]'}">${i}</div>`
+        ).join('');
+
+        let html = `
+          <div class="grid grid-cols-[164px_repeat(30,minmax(0,1fr))] gap-1 items-center pb-1 border-b border-[#E2E8F0]">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748B] pl-1">Task / Priority (ms)</div>
+            ${headerCols}
+          </div>
+        `;
+
+        GANTT_TRACKS.forEach(tr => {
+          const rowStates = ganttState.data.rows[tr.key];
+          const cells = rowStates.map((st, idx) => {
+            const c = CELL_STYLE[st] || CELL_STYLE.BLK;
+            const shortCode = st === 'RUN' ? 'R' : st === 'RDY' ? 'P' : st === 'ISR' ? '!' : st === 'IDL' ? 'I' : '';
+            return `
+              <button type="button" data-gt="${idx}"
+                title="${tr.label} @ ${idx} ms: ${c.label}"
+                style="background-color:${c.bg}; color:${c.text};"
+                class="gantt-cell h-7 rounded-md text-[10px] font-mono font-bold flex items-center justify-center cursor-pointer border border-black/5">
+                ${shortCode}
+              </button>
+            `;
+          }).join('');
+
+          html += `
+            <div class="grid grid-cols-[164px_repeat(30,minmax(0,1fr))] gap-1 items-center">
+              <div class="pr-2 pl-1">
+                <div class="text-xs font-bold text-[#0F172A] leading-tight">${tr.label}</div>
+                <div class="text-[10px] text-[#64748B]">${tr.sub}</div>
+              </div>
+              ${cells}
+            </div>
+          `;
+        });
+
+        container.innerHTML = html;
+
+        container.querySelectorAll('[data-gt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            stopGantt();
+            ganttState.t = parseInt(btn.getAttribute('data-gt'), 10) || 0;
+            updateGanttCursor();
+          });
+        });
+      }
+
+      function updateGanttCursor() {
+        const t = ganttState.t;
+        document.getElementById('ganttTimeReadout').textContent = t;
+        document.getElementById('ganttExplainTime').textContent = t;
+        document.getElementById('ganttScrubber').value = t;
+        document.getElementById('ganttExplainText').textContent = ganttState.data.notes[t];
+
+        document.querySelectorAll('#ganttGrid .gantt-cell').forEach(cell => {
+          const ct = parseInt(cell.getAttribute('data-gt'), 10);
+          cell.classList.toggle('is-now', ct === t);
+        });
+      }
+
+      function startGantt() {
+        document.getElementById('ganttPlay').textContent = 'Ⅱ Pause';
+        const intervalMs = Math.round(650 / ganttState.speed);
+        ganttState.timer = setInterval(() => {
+          ganttState.t = (ganttState.t + 1) % 30;
+          updateGanttCursor();
+        }, intervalMs);
+      }
+
+      function stopGantt() {
+        if (ganttState.timer) {
+          clearInterval(ganttState.timer);
+          ganttState.timer = null;
+        }
+        document.getElementById('ganttPlay').textContent = '▶ Play';
+      }
+
+      /* =========================================================================
+       * 11. TABS, TOOLBAR & UTILITIES
+       * ========================================================================= */
+      function renderTabs() {
+        const tabBar = document.getElementById('tabBar');
+        tabBar.innerHTML = TAB_ORDER.map(id => {
+          const d = DIAGRAMS[id];
+          const active = id === state.activeTab;
+          const cls = active
+            ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+            : 'bg-white text-[#334155] border-[#E2E8F0] hover:bg-slate-50 hover:border-[#CBD5E1]';
+          return `
+            <button type="button" role="tab" aria-selected="${active}" data-tab="${id}"
+              class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${cls}">
+              ${escapeHtml(d.tabLabel)}
+            </button>
+          `;
+        }).join('');
+
+        tabBar.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nextId = btn.getAttribute('data-tab');
+            if (nextId === state.activeTab) return;
+            stopFlow();
+            stopGantt();
+            state.activeTab = nextId;
+            state.selectedNodeId = null;
+            state.selectedEdgeId = null;
+            state.zoom = 1;
+            renderTabs();
+            renderActiveDiagram();
+          });
+        });
+      }
+
+      function bindToolbar() {
+        document.getElementById('btnPlay').addEventListener('click', toggleFlow);
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+          stopFlow();
+          state.zoom = 1;
+          state.showLabels = true;
+          state.selectedEdgeId = null;
+          state.selectedNodeId = DIAGRAMS[state.activeTab].nodes[0].id;
+          const labelLayer = document.getElementById('layer-labels');
+          if (labelLayer) labelLayer.style.display = '';
+          applyZoom();
+          renderInspector(state.selectedNodeId);
+          updateHighlights();
+        });
+
+        document.getElementById('btnToggleLabels').addEventListener('click', () => {
+          state.showLabels = !state.showLabels;
+          const labelLayer = document.getElementById('layer-labels');
+          if (labelLayer) {
+            labelLayer.style.display = state.showLabels ? '' : 'none';
+          }
+          showToast(state.showLabels ? 'Đã hiển thị nhãn mũi tên.' : 'Đã ẩn nhãn mũi tên.');
+        });
+
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+          state.zoom = Math.max(0.6, +(state.zoom - 0.15).toFixed(2));
+          applyZoom();
+        });
+        document.getElementById('btnZoomReset').addEventListener('click', () => {
+          state.zoom = 1;
+          applyZoom();
+        });
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+          state.zoom = Math.min(2.0, +(state.zoom + 0.15).toFixed(2));
+          applyZoom();
+        });
+
+        document.getElementById('btnExportSvg').addEventListener('click', exportSvg);
+        document.getElementById('btnExportPng').addEventListener('click', exportPng2x);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function copyTextSafe(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (err) {
+          // Silent fallback
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toastInner');
+        inner.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      /* =========================================================================
+       * 12. BOOTSTRAP ON LOAD
+       * ========================================================================= */
+      window.addEventListener('DOMContentLoaded', () => {
+        renderTabs();
+        bindToolbar();
+        initGantt();
+        renderActiveDiagram();
+      });
+    })();
+  </script>
+</body>
+</html>
